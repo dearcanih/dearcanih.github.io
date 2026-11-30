@@ -1,16 +1,15 @@
 /*
-  Tipografías de esta versión: todas con licencia abierta (SIL OFL), se pueden publicar sin comprar licencia.
-  --display: títulos y números. --deco: frases decorativas. Cuerpo: Zen Kaku Gothic New.
-  Para volver a TT Travels y Neulis, usa el fonts.css y la carpeta fonts/ de la versión original.
+  Tipografía: Poppins (SIL OFL, se puede publicar sin comprar licencia).
+  Solo se cargan los pesos que usa el diseño V.1: 400, 500, 600 y las itálicas 400 y 500.
 */
-@font-face { font-family: "Archivo Wide"; src: url("../fonts/ArchivoWide-700.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
-@font-face { font-family: "Archivo Wide"; src: url("../fonts/ArchivoWide-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
-@font-face { font-family: "Archivo Wide"; src: url("../fonts/ArchivoWide-900.woff2") format("woff2"); font-weight: 900; font-display: swap; }
-@font-face { font-family: "Zen Kaku Gothic New"; src: url("../fonts/ZenKakuGothicNew-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Zen Kaku Gothic New"; src: url("../fonts/ZenKakuGothicNew-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Jost"; src: url("../fonts/Jost-LightItalic.woff2") format("woff2"); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-600-normal.woff2") format("woff2"); font-weight: 600 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-400-italic.woff2") format("woff2"); font-weight: 300 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../fonts/Poppins-500-italic.woff2") format("woff2"); font-weight: 500 600; font-style: italic; font-display: swap; }
 
 :root {
-  --display: "Archivo Wide", system-ui, sans-serif;
-  --deco: "Jost", "Archivo Wide", sans-serif;
+  --font: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: var(--font);
+  --body: var(--font);
 }

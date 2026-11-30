@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dearcanih</title>
   <meta name="description" content="PE | Made for pets 🐾&#10;Para cada momento a su lado.">
-  <meta name="theme-color" content="#FFFAEF">
+  <meta name="theme-color" content="#11223E">
 
   <!-- Vista previa al compartir el link -->
   <meta property="og:type" content="website">
@@ -24,6 +24,8 @@
   <meta name="twitter:description" content="PE | Made for pets 🐾&#10;Para cada momento a su lado.">
   <meta name="twitter:image" content="https://dearcanih.github.io/assets/preview.png">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Poppins-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Poppins-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -32,12 +34,23 @@
 
   <div id="promo" class="promo" role="note" hidden></div>
 
-  <header class="top">
-    <a class="logo" href="#/" aria-label="dear canih., ir al inicio" id="logo"></a>
-    <button type="button" class="cartbtn" data-act="open-drawer" aria-label="Abrir mi pedido">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M3.33301 11.3335H28.6663L27.1138 20.6487C26.5817 23.8414 26.3157 25.4376 25.1966 26.3856C24.0777 27.3335 22.4594 27.3335 19.2226 27.3335H12.7767C9.54001 27.3335 7.92166 27.3335 6.80269 26.3856C5.6837 25.4376 5.41765 23.8414 4.88554 20.6487L3.33301 11.3335Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#ECE9DF"/><path d="M16 16.6665V21.9998" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#ECE9DF"/><path d="M21.333 16.6665V21.9998" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#ECE9DF"/><path d="M10.667 16.6665V21.9998" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#ECE9DF"/><path d="M30 11.3335H2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#ECE9DF"/><path d="M24 11.3332L20 4.6665" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#ECE9DF"/><path d="M8 11.3332L12 4.6665" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#ECE9DF"/></svg>
-      <b id="cart-count" aria-hidden="true">0</b>
-    </button>
+  <header class="nav" id="nav">
+    <div class="nav-in">
+      <button type="button" class="nav-menu" data-act="toggle-menu" aria-expanded="false" aria-controls="nav-links" aria-label="Abrir menú">
+        <span></span><span></span>
+      </button>
+      <nav class="nav-links" id="nav-links" aria-label="Principal">
+        <a href="#/" data-act="go-section" data-target="productos">Productos</a>
+        <a href="#/" data-act="go-section" data-target="nosotros">Nosotros</a>
+      </nav>
+      <a class="logo" href="#/" aria-label="dear canih., ir al inicio" id="logo"></a>
+      <div class="nav-end">
+        <button type="button" class="cartbtn" data-act="open-drawer" aria-label="Abrir carrito, 0 productos" id="cartbtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5h19l-1.3 7.8c-.4 2.7-.7 4-1.6 4.8-1 .8-2.3.8-5 .8h-3.2c-2.7 0-4 0-5-.8-.9-.8-1.2-2.1-1.6-4.8L2.5 9.5Z"/><path d="M12 13.5v4M16 13.5v4M8 13.5v4M18 9.5l-3-5M6 9.5l3-5"/></svg>
+          <b id="cart-count" class="badge" aria-hidden="true">0</b>
+        </button>
+      </div>
+    </div>
   </header>
 
   <main id="app" tabindex="-1"></main>

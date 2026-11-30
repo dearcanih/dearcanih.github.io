@@ -53,16 +53,18 @@ Requiere Python 3 y `fonttools`. El archivo de la fuente Cookies no está en el 
 
 ## Tipografías
 
-Esta versión usa solo fuentes de licencia abierta (SIL OFL), así que se puede publicar sin comprar licencias:
+Poppins (SIL OFL), pesos 400, 500, 600 e itálicas 400 y 500, en `fonts/Poppins-*.woff2`. Licencia en `fonts/LICENSE-Poppins.txt`.
 
-- Archivo en versión ancha (`fonts/ArchivoWide-*.woff2`): títulos y números. Reemplaza a TT Travels.
-- Jost Light Italic: frases decorativas. Reemplaza a Neulis.
-- Zen Kaku Gothic New: texto de cuerpo.
+## Diseño V.1
 
-Las licencias están en `fonts/LICENSE-*.txt`. El código es el mismo que el de la versión con TT Travels: lo único que cambia es `css/fonts.css` y la carpeta `fonts/`.
+- Inicio (#/): hero, banner azul con frases, "Nuestros productos", frase, Nosotros y galería "Tu mascota + Dearcanih". Textos en `DC.HOME` y fotos en `DC.MEDIA` (`js/config.js`).
+- Producto (#/producto/splash, #/producto/petal): vista previa con nombre grabado, galería, color, tamaño con "Guía de tallas", "Añadir al carrito", "Comprar ahora" y acordeones. Datos en `js/products.js` (colores por producto, detalles, galería y tabla de la guía).
+- Fotos: ver `assets/fotos/LEEME.md`. Si falta una foto, se muestra un fondo crema con el bowl dibujado.
+- Skeletons: todas las fotos muestran un brillo crema mientras cargan; los botones de imagen del comprobante esperan a que la imagen esté lista.
+- Micro interacciones: contador del carrito, botón "Añadido", panel lateral con entrada y salida, filas que se van al eliminar, acordeones, banner en movimiento, aparición al hacer scroll. Todo se apaga si el sistema tiene "reducir movimiento".
 
 ## Flujo de pedido
-- Configurar → "Añadir al carrito" abre el panel "Tu pedido." → "Pedir ahora" (#/delivery) o "Ver carrito" (#/carrito).
+- Configurar → "Añadir al carrito" abre el panel "Tu carrito." → "Pedir ahora" (#/delivery) o "Ver carrito" (#/carrito).
 - Delivery gratis desde S/ 90 (`freeShippingFrom`). Lima y Callao: S/ 15; otras provincias: se confirma por WhatsApp. Todo en `js/config.js`.
 - "Realizar pedido" abre WhatsApp con el detalle y lleva a #/pedido-realizado (recibo en imagen, compartir/descargar). El carrito se vacía al realizar el pedido; el recibo queda guardado.
 - Pie de página: Instagram, TikTok y Libro de Reclamaciones aparecen solo cuando pones sus URLs en `config.js` (`social`, `libroReclamaciones`).
