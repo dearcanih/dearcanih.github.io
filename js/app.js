@@ -238,6 +238,39 @@
       '<div class="pc-info"><p class="pc-cols">' + plural(cols.length, "color", "colores") + '</p><div class="pc-row"><h3>' + esc(p.name) + "</h3><b>" + priceTight(p.price) + "</b></div></div></div>" +
       '<div class="pc-hov" aria-hidden="true">' + hover + '<span class="pc-btn">Personalizar' + IC.right + "</span></div></a>";
   }
+  var IC_SOUND_OFF = icon('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6M16 9l6 6"/>');
+  var IC_SOUND_ON = icon('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>');
+  function videoHTML() {
+    var v = MEDIA.productVideo;
+    if (!v) return "";
+    return '<div class="media vbox"><video id="pvid" muted loop playsinline preload="metadata" poster="' + esc(v.poster) + '" aria-label="Un cocker descansando en el pasto">' +
+      '<source src="' + esc(v.src) + '" type="video/mp4"></video>' +
+      '<button type="button" class="vsound" data-act="toggle-sound" aria-pressed="false" aria-label="Activar sonido">' + IC_SOUND_OFF + "</button></div>";
+  }
+  function mountVideo() {
+    var v = document.getElementById("pvid");
+    if (!v) return;
+    v.muted = true;
+    var box = v.parentNode;
+    var ok = function () { box.classList.add("ok"); };
+    v.addEventListener("loadeddata", ok); v.addEventListener("canplay", ok);
+    setTimeout(ok, 3000);
+    var play = function () { var pr = v.play && v.play(); if (pr && pr.catch) pr.catch(function () {}); };
+    // solo se reproduce cuando está a la vista (ahorra datos y batería)
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { if (!REDUCED || !v.muted) play(); } else v.pause(); });
+      }, { threshold: 0.25 }).observe(v);
+    } else if (!REDUCED) play();
+  }
+  function toggleSound(btn) {
+    var v = document.getElementById("pvid"); if (!v) return;
+    v.muted = !v.muted;
+    if (!v.muted && v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    btn.setAttribute("aria-pressed", String(!v.muted));
+    btn.setAttribute("aria-label", v.muted ? "Activar sonido" : "Silenciar");
+    btn.innerHTML = v.muted ? IC_SOUND_OFF : IC_SOUND_ON;
+  }
   function socialLink() {
     return CONFIG.social.instagram || CONFIG.social.tiktok || waBase(CONFIG.contactText);
   }
@@ -252,7 +285,7 @@
       marqueeHTML() +
       '<section class="home-products" id="productos" tabindex="-1"><h2 class="h-it rv">' + esc(HOME.productsTitle) + "</h2>" +
       '<div class="shelf">' + PRODUCTS.map(productCard).join("") +
-      '<div class="shelf-photo rv">' + media(MEDIA.lifestyle, "Un cocker comiendo de su bowl dear canih.", "") + "</div></div></section>" +
+      '<div class="shelf-photo rv">' + videoHTML() + "</div></div></section>" +
       '<section class="quote"><p class="rv">' + HOME.quote.map(esc).join("<br>") + "</p>" +
       (MEDIA.quoteDog ? '<img class="quote-dog" src="' + esc(MEDIA.quoteDog) + '" alt="" width="296" height="272" loading="lazy" decoding="async">' : "") + "</section>" +
       '<section class="about" id="nosotros" tabindex="-1"><div class="about-img rv">' + media(MEDIA.about, "Cachorro jugando panza arriba", "") + "</div>" +
@@ -260,6 +293,7 @@
       (gallery ? '<section class="gal"><div class="gal-h"><h2 class="h-it rv">' + esc(HOME.galleryTitle) + "</h2>" +
         '<a class="btn outline lg" href="' + esc(socialLink()) + '" target="_blank" rel="noopener">' + esc(HOME.galleryCta) + IC.right + "</a></div>" +
         '<div class="gal-grid">' + gallery + "</div></section>" : "");
+    mountVideo();
   }
 
   /* ---------- producto ---------- */
@@ -1000,6 +1034,7 @@
       el.setAttribute("aria-expanded", open);
       el.closest(".acc").classList.toggle("open", open);
     }
+    else if (act === "toggle-sound") { toggleSound(el); }
     else if (act === "share") { shareReceipt(); }
     else if (act === "download") { withReceipt(downloadReceipt); }
     else if (act === "color") {

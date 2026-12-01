@@ -194,6 +194,16 @@ main:focus, section:focus { outline: none; }
 .home-products { max-width: 1440px; margin: 56px auto 0; padding: 0 40px; display: flex; flex-direction: column; gap: 40px; }
 .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
 .shelf-photo { aspect-ratio: 426 / 700; }
+.vbox { position: relative; }
+.vbox video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vsound {
+  position: absolute; right: 16px; bottom: 16px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center;
+  background: rgb(255 255 255 / .92); color: var(--navy); transition: background-color .15s ease, box-shadow .15s ease;
+}
+.vsound .ic { width: 22px; height: 22px; }
+.vsound:hover { background: #E9E9E9; }
+.vsound:active { background: #BBBBBB; }
+.vsound:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #fff, 0 0 0 4px #515151; }
 
 .pcard { position: relative; display: block; aspect-ratio: 426 / 700; background: var(--cream); color: var(--g400); text-decoration: none; overflow: hidden; }
 .pc-def { position: absolute; inset: 0; padding: 16px; display: flex; flex-direction: column; }

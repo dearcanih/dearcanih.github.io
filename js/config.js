@@ -73,7 +73,8 @@ DC.MEDIA = {
     splash: { img: "assets/home/card-splash.webp", hover: ["assets/home/perro-come.webp"] },
     petal: { img: "assets/home/card-petal.webp", hover: ["assets/home/hover-petal-bg.webp", "assets/home/hover-petal.webp"] },
   },
-  lifestyle: "assets/home/perro-come.webp",
+  // video al lado de las cards (sin sonido al inicio; el usuario puede activarlo)
+  productVideo: { src: "assets/home/video-producto.mp4", poster: "assets/home/video-producto.webp" },
   quoteDog: "assets/home/dalmata.svg",   // animación del dálmata (SVG animado exportado del Figma)
   about: "assets/home/nosotros.webp",
   gallery: ["assets/home/galeria-1.webp", "assets/home/galeria-2.webp", "assets/home/galeria-3.webp", "assets/home/galeria-4.webp"],
