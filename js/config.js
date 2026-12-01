@@ -17,7 +17,7 @@ DC.CONFIG = {
   flatShippingProvinces: ["1501", "0701"],
 
   // Banner azul oscuro de arriba. Si "promo" queda vacío, el banner no se muestra.
-  promo: "Delivery gratis en pedidos desde S/ 90",
+  promo: "Llévate el segundo bowl con 15% de descuento",
 
   // Mensaje del enlace "Contacto".
   contactText: "Hola Dearcanih, tengo una consulta",
@@ -26,7 +26,8 @@ DC.CONFIG = {
   slogan: "Para cada momento a su lado.",
   signature: "love dearcanih",
   // Redes. Si un enlace queda vacío, ese botón no se muestra.
-  social: { instagram: "", tiktok: "" },
+  // PENDIENTE: confirmar que estos sean los usuarios correctos.
+  social: { instagram: "https://www.instagram.com/dearcanih/", tiktok: "https://www.tiktok.com/@dearcanih" },
   libroReclamaciones: "",
 };
 
