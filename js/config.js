@@ -50,14 +50,12 @@ DC.COLORS = [
 DC.HOME = {
   heroTitle: "Para cada momento a su lado.",
   heroCta: "Ver productos",
-  marquee: ["Dog mom, full time", "My heart has paws", "Proud dog DAD", "Good boy's bowl", "Dinner is served", "Proud dog mom"],
-  quote: "Solo hay uno, porque solo hay una mascota como la tuya.",
-  aboutTitle: "Nosotros",
-  aboutText: [
-    "Hacemos accesorios personalizados para mascotas en Lima, Perú.",
-    "Cada pedido tiene una mascota real detrás: no hay modelo ni stock, lo hacemos para la tuya.",
-  ],
+  marquee: ["Dog mom, full time", "My heart has paws", "Proud dog DAD", "Good boy’s bowl", "Dinner is served", "Proud dog mom"],
+  productsTitle: "Nuestros productos",
+  quote: ["Diseñamos cosas para mascotas. Igual que hacen otras marcas, pero de otra forma.", "Más icónico, más contemporáneo.", "Más dearcanih."],
+  aboutText: "En Dearcanih, creemos que los pequeños momentos con tu engreído merecen cuidado. Por eso diseñamos productos para su día a día, pensados para verse bien, solo para él. Cada pieza nace para acompañar su rutina y volverse parte de esos rincones donde pasan su vida juntos.",
   galleryTitle: "Tu mascota + Dearcanih",
+  galleryCta: "Visitanos",
   footerText: "¿Quieres algo especial para tu engreído? Escríbenos y lo personalizamos.",
 };
 
@@ -68,13 +66,17 @@ DC.HOME = {
   Lista completa y medidas sugeridas en assets/fotos/LEEME.md
 */
 DC.MEDIA = {
-  hero: "assets/fotos/hero.webp",
-  cards: { splash: "assets/fotos/card-splash.webp", petal: "assets/fotos/card-petal.webp" },
-  lifestyle: "assets/media/perrito-v",   // video (sin extensión: usa .webm, .mp4 y .jpg)
-  quoteDog: "",          // ej. "assets/fotos/dalmata.gif"
-  about: "assets/fotos/nosotros.webp",
-  gallery: ["assets/fotos/splash-humita.webp", "assets/fotos/petal-gato-rosa.webp", "assets/fotos/splash-pistacho.webp", "assets/fotos/petal-gato-negro.webp"],
-  marqueeDog: "",        // ej. "assets/fotos/perrito-cola.gif"
-  signature: "",         // ej. "assets/fotos/firma.svg"
+  hero: "assets/home/hero.webp",
+  // card de cada producto: foto normal (sin fondo) y foto al pasar el mouse
+  cards: {
+    splash: { img: "assets/home/card-splash.webp", hover: ["assets/home/hover-splash.webp"] },
+    petal: { img: "assets/home/card-petal.webp", hover: ["assets/home/hover-petal-bg.webp", "assets/home/hover-petal.webp"] },
+  },
+  lifestyle: "assets/home/perro-come.webp",
+  quoteDog: "assets/home/dalmata.svg",   // animación del dálmata (SVG animado exportado del Figma)
+  about: "assets/home/nosotros.webp",
+  gallery: ["assets/home/galeria-1.webp", "assets/home/galeria-2.webp", "assets/home/galeria-3.webp", "assets/home/galeria-4.webp"],
+  marqueeDog: "assets/home/perrito-cola.webp",  // GIF del Figma (convertido a WebP animado)
+  signature: "assets/home/firma.svg",
   thanksDog: "assets/gracias.svg",
 };

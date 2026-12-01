@@ -217,55 +217,49 @@
     document.getElementById("nav").classList.toggle("scrolled", window.scrollY > 40);
   }, { passive: true });
 
-  /* ---------- inicio ---------- */
+  /* ---------- inicio (diseño V.1, frame "Landing") ---------- */
+  function priceTight(n) { return CONFIG.currency + Number(n).toFixed(2); }
   function marqueeHTML() {
-    var paw = '<i class="mq-sep" aria-hidden="true"></i>';
-    var dog = MEDIA.marqueeDog ? '<span class="mq-dog">' + media(MEDIA.marqueeDog, "", "", { hide: true }) + "</span>" : paw;
-    var seq = HOME.marquee.map(function (t, i) { return "<span>" + esc(t) + "</span>" + (i === 2 ? dog : paw); }).join("");
+    var gif = function () {
+      return MEDIA.marqueeDog ? '<img class="mq-dog" src="' + esc(MEDIA.marqueeDog) + '" alt="" width="48" height="32" loading="lazy" decoding="async">' : '<i class="mq-sep" aria-hidden="true"></i>';
+    };
+    var seq = HOME.marquee.map(function (t) { return "<span>" + esc(t) + "</span>" + gif(); }).join("");
     return '<section class="marquee" aria-label="Frases de dearcanih"><div class="mq-track"><div class="mq-seq">' + seq + '</div><div class="mq-seq" aria-hidden="true">' + seq + "</div></div></section>";
   }
   function productCard(p) {
-    var cols = colorsOf(p);
-    var img = MEDIA.cards && MEDIA.cards[p.id];
-    return '<a class="pcard rv" href="#/producto/' + p.id + '" aria-label="' + esc(p.name) + ", " + money(p.price) + '">' +
-      '<div class="pcard-art">' + (img ? media(img, "", "contain", { pid: p.id }) : '<div class="media ok ph"><div class="ph-art">' + inlineStatic(p.id, p.cardColor, "") + "</div></div>") +
-      '<span class="pcard-cta" aria-hidden="true">Personalizar ' + IC.right + "</span></div>" +
-      '<div class="pcard-body"><h3>' + esc(p.name) + '</h3><div class="pcard-meta"><span class="swmini" aria-hidden="true">' +
-      cols.slice(0, 5).map(function (c) { return '<i style="background:' + c.up + '"></i>'; }).join("") + "</span>" +
-      "<span>" + plural(cols.length, "color", "colores") + "</span><b>" + money(p.price) + "</b></div></div></a>";
+    var cols = colorsOf(p), m = (MEDIA.cards && MEDIA.cards[p.id]) || {};
+    var art = m.img
+      ? '<div class="flo-x"><div class="flo-y"><div class="flo-r"><img src="' + esc(m.img) + '" alt="" loading="lazy" decoding="async" onload="this.closest(\'.pc-img\').classList.add(\'ok\')"></div></div></div>'
+      : '<div class="ph-art">' + inlineStatic(p.id, p.cardColor, "") + "</div>";
+    var hover = (m.hover || []).map(function (src, i) { return '<img class="h' + i + '" src="' + esc(src) + '" alt="" loading="lazy" decoding="async">'; }).join("");
+    return '<a class="pcard rv" href="#/producto/' + p.id + '" aria-label="' + esc(p.name) + ", " + plural(cols.length, "color", "colores") + ", " + money(p.price) + '">' +
+      '<div class="pc-def"><div class="pc-top"><span class="tag">' + esc(DC.CATEGORIES[p.category]).toUpperCase() + "</span></div>" +
+      '<div class="pc-img pc-' + p.id + '">' + art + "</div>" +
+      '<div class="pc-info"><p class="pc-cols">' + plural(cols.length, "color", "colores") + '</p><div class="pc-row"><h3>' + esc(p.name) + "</h3><b>" + priceTight(p.price) + "</b></div></div></div>" +
+      '<div class="pc-hov" aria-hidden="true">' + hover + '<span class="pc-btn">Personalizar' + IC.right + "</span></div></a>";
+  }
+  function socialLink() {
+    return CONFIG.social.instagram || CONFIG.social.tiktok || waBase(CONFIG.contactText);
   }
   function viewHome() {
-    var gallery = (MEDIA.gallery || []).map(function (src, i) { return '<div class="rv">' + media(src, "Mascota con su bowl dear canih.", "g" + i) + "</div>"; }).join("");
-    var visit = CONFIG.social.instagram ? '<a class="btn outline" href="' + esc(CONFIG.social.instagram) + '" target="_blank" rel="noopener">Visítanos' + IC.right + "</a>" : "";
+    var gallery = (MEDIA.gallery || []).map(function (src) { return '<div class="rv">' + media(src, "Mascota con su bowl dear canih.", "") + "</div>"; }).join("");
     app.innerHTML =
       '<section class="hero">' +
       '<div class="hero-img">' + media(MEDIA.hero, "Un cocker echado junto a su bowl dear canih. con su nombre grabado", "", { eager: true }) + "</div>" +
-      '<div class="hero-txt"><h1>' + esc(HOME.heroTitle) + "</h1>" +
-      '<a class="btn primary lg" href="#/" data-act="go-section" data-target="productos">' + esc(HOME.heroCta) + IC.right + "</a></div></section>" +
+      '<div class="hero-txt"><div class="hero-stripes" aria-hidden="true">' + Array.apply(null, Array(17)).map(function (_, i) { return '<i style="animation-delay:' + i * 35 + 'ms"></i>'; }).join("") + "</div>" +
+      '<div class="hero-in"><h1>' + esc(HOME.heroTitle) + "</h1>" +
+      '<a class="btn primary lg hero-cta" href="#/" data-act="go-section" data-target="productos">' + esc(HOME.heroCta) + IC.right + "</a></div></div></section>" +
       marqueeHTML() +
-      '<section class="wrap sec" id="productos" tabindex="-1">' + heading("h2", "Nuestros productos", "rv") +
-      '<div class="shelf"><div class="vid rv" id="vid"></div>' + PRODUCTS.map(productCard).join("") + "</div></section>" +
-      '<section class="quote"><div class="wrap quote-in">' +
-      '<p class="rv">' + esc(HOME.quote) + "</p>" + (MEDIA.quoteDog ? media(MEDIA.quoteDog, "", "quote-dog", { hide: true }) : "") + "</div></section>" +
-      '<section class="wrap sec about" id="nosotros" tabindex="-1"><div class="about-img rv">' + media(MEDIA.about, "Cachorro jugando", "") + "</div>" +
-      '<div class="about-txt rv">' + heading("h2", HOME.aboutTitle) + HOME.aboutText.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") +
-      '<a class="btn outline" href="#/" data-act="go-section" data-target="productos">Ver productos' + IC.right + "</a></div></section>" +
-      (gallery ? '<section class="wrap sec gal"><div class="gal-h">' + heading("h2", HOME.galleryTitle, "rv") + visit + '</div><div class="gal-grid">' + gallery + "</div></section>" : "");
-    mountVideo();
-  }
-
-  var mq = window.matchMedia("(max-width: 860px)");
-  function mountVideo() {
-    var box = document.getElementById("vid");
-    if (!box) return;
-    var base = MEDIA.lifestyle;
-    box.innerHTML = '<div class="media"><video autoplay muted loop playsinline preload="metadata" poster="' + base + '.jpg" aria-label="Un perrito tomando agua de un bowl dear canih.">' +
-      '<source src="' + base + '.webm" type="video/webm"><source src="' + base + '.mp4" type="video/mp4"></video></div>';
-    var v = box.querySelector("video"); v.muted = true;
-    var done = function () { box.firstChild.classList.add("ok"); };
-    v.addEventListener("loadeddata", done); setTimeout(done, 2500);
-    if (REDUCED) { v.removeAttribute("autoplay"); return; }
-    var pr = v.play && v.play(); if (pr && pr.catch) pr.catch(function () {});
+      '<section class="home-products" id="productos" tabindex="-1"><h2 class="h-it rv">' + esc(HOME.productsTitle) + "</h2>" +
+      '<div class="shelf">' + PRODUCTS.map(productCard).join("") +
+      '<div class="shelf-photo rv">' + media(MEDIA.lifestyle, "Un cocker comiendo de su bowl dear canih.", "") + "</div></div></section>" +
+      '<section class="quote"><p class="rv">' + HOME.quote.map(esc).join("<br>") + "</p>" +
+      (MEDIA.quoteDog ? '<img class="quote-dog" src="' + esc(MEDIA.quoteDog) + '" alt="" width="296" height="272" loading="lazy" decoding="async">' : "") + "</section>" +
+      '<section class="about" id="nosotros" tabindex="-1"><div class="about-img rv">' + media(MEDIA.about, "Cachorro jugando panza arriba", "") + "</div>" +
+      '<p class="about-txt rv">' + esc(HOME.aboutText) + "</p></section>" +
+      (gallery ? '<section class="gal"><div class="gal-h"><h2 class="h-it rv">' + esc(HOME.galleryTitle) + "</h2>" +
+        '<a class="btn outline lg" href="' + esc(socialLink()) + '" target="_blank" rel="noopener">' + esc(HOME.galleryCta) + IC.right + "</a></div>" +
+        '<div class="gal-grid">' + gallery + "</div></section>" : "");
   }
 
   /* ---------- producto ---------- */
