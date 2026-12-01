@@ -944,7 +944,7 @@
     var legal = CONFIG.libroReclamaciones ? '<a href="' + esc(CONFIG.libroReclamaciones) + '" target="_blank" rel="noopener">Libro de Reclamaciones</a>' : "";
     f.hidden = false;
     f.innerHTML = '<div class="wrap foot-in"><div class="foot-row"><div class="foot-left">' +
-      '<a class="foot-logo" href="#/" aria-label="dear canih., ir al inicio"><svg viewBox="' + LOGO.vb + '" aria-hidden="true">' + LOGO.inner + "</svg></a>" +
+      '<a class="foot-logo" href="#/" data-act="go-top" aria-label="dear canih., ir al inicio"><svg viewBox="' + LOGO.vb + '" aria-hidden="true">' + LOGO.inner + "</svg></a>" +
       "<p>" + esc(HOME.footerText) + "</p>" +
       '<a class="btn primary" href="' + esc(waBase(CONFIG.contactText)) + '" target="_blank" rel="noopener">' + IC.whatsapp + "Escríbenos por WhatsApp</a></div>" +
       '<div class="foot-cols"><nav aria-label="Menú del pie"><h3>MENÚ</h3><a href="#/" data-act="go-section" data-target="productos">Catálogo</a><a href="#/" data-act="go-section" data-target="nosotros">Nosotros</a></nav>' +
@@ -976,6 +976,9 @@
     else if (act === "close-drawer") { closeDrawer(); }
     else if (act === "toggle-menu") { setMenu(!document.getElementById("nav").classList.contains("open")); }
     else if (act === "go-section") { e.preventDefault(); goSection(el.getAttribute("data-target")); }
+    else if (act === "go-top") {
+      if (currentRoute === "") { e.preventDefault(); setMenu(false); closeDrawer(true); window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); }
+    }
     else if (act === "edit") {
       editFrom = { hash: location.hash || "#/", drawer: drawerKind === "cart" };
       var target = (el.getAttribute("href") || "");

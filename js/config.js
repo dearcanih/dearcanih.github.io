@@ -70,7 +70,7 @@ DC.MEDIA = {
   hero: "assets/home/hero.webp",
   // card de cada producto: foto normal (sin fondo) y foto al pasar el mouse
   cards: {
-    splash: { img: "assets/home/card-splash.webp", hover: ["assets/home/hover-splash.webp"] },
+    splash: { img: "assets/home/card-splash.webp", hover: ["assets/home/perro-come.webp"] },
     petal: { img: "assets/home/card-petal.webp", hover: ["assets/home/hover-petal-bg.webp", "assets/home/hover-petal.webp"] },
   },
   lifestyle: "assets/home/perro-come.webp",
