@@ -19,7 +19,7 @@ DC.PRODUCTS = [
     height: "8 cm",
     material: "Origen vegetal",
     includes: "Bowl de acero inoxidable",
-    price: 45,
+    price: 55,
     // Por ahora solo sale el tamaño M de 875 ml. Para volver a vender 675 ml, agrégalo aquí y en guide.rows.
     sizes: ["875 ml"],
     fields: ["name", "color", "size"],
