@@ -74,15 +74,30 @@
   function provById(id) { return UB.provs.filter(function (p) { return p[0] === id; })[0]; }
   function provLabel(p) { return p[1] + (p[2] !== p[1] ? ", " + p[2] : ""); }
 
+  /* promo: segundo bowl con descuento */
+  function bowlUnits() { return cartCount(); }
+  function promoDiscount() {
+    var P = CONFIG.promo2; if (!P || !P.pct) return 0;
+    var prices = [];
+    cart.forEach(function (it) { var pr = productById(it.productId).price; for (var i = 0; i < it.qty; i++) prices.push(pr); });
+    if (prices.length < 2) return 0;
+    prices.sort(function (a, b) { return b - a; });
+    var disc = 0;
+    if (P.repeat) { for (var j = 1; j < prices.length; j += 2) disc += prices[j] * P.pct / 100; }
+    else disc = prices[prices.length - 1] * P.pct / 100;   // el más barato
+    return Math.round(disc * 100) / 100;
+  }
   function totals() {
-    var sub = cart.reduce(function (a, it) { return a + productById(it.productId).price * it.qty; }, 0);
+    var gross = cart.reduce(function (a, it) { return a + productById(it.productId).price * it.qty; }, 0);
+    var disc = promoDiscount();
+    var sub = Math.round((gross - disc) * 100) / 100;
     var free = cart.length > 0 && sub >= CONFIG.freeShippingFrom;
     var mode, ship = null;
     if (free) { mode = "free"; ship = 0; }
     else if (!delivery.provId) mode = "select";
     else if (CONFIG.flatShippingProvinces.indexOf(delivery.provId) !== -1) { mode = "flat"; ship = CONFIG.shippingLima; }
     else mode = "confirm";
-    return { sub: sub, ship: ship, mode: mode, total: ship === null ? null : sub + ship,
+    return { gross: gross, disc: disc, sub: sub, ship: ship, mode: mode, total: ship === null ? null : sub + ship,
              missing: Math.max(0, CONFIG.freeShippingFrom - sub), free: free };
   }
   function shipText(t) {
@@ -125,7 +140,17 @@
     tiktok: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.2 6.2 0 1 0 5.3 6.2V8.6a7.6 7.6 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.7Z"/></svg>',
     whatsapp: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.25 16.5A6.76 6.76 0 0 1 7.5 9.75a2.25 2.25 0 0 1 1.81-2.2l1.07 2.15-.91 1.37a.75.75 0 0 0-.07.7 5.1 5.1 0 0 0 2.83 2.83.75.75 0 0 0 .7-.06l1.38-.92 2.15 1.08a2.25 2.25 0 0 1-2.2 1.8ZM12 2.25a9.75 9.75 0 0 0-8.61 14.33l-1.06 3.19a1.5 1.5 0 0 0 1.9 1.9l3.19-1.07A9.75 9.75 0 1 0 12 2.25Zm0 18a8.2 8.2 0 0 1-4.13-1.1.75.75 0 0 0-.61-.07l-3.51 1.17 1.17-3.5a.75.75 0 0 0-.06-.62A8.25 8.25 0 1 1 12 20.25Z"/></svg>',
   };
-  // íconos exportados del UI kit de Figma
+  // íconos exportados del UI kit de Figma (20 px)
+  function fig(paths, cls) { return '<svg class="ic' + (cls ? " " + cls : "") + '" viewBox="0 0 20 20" aria-hidden="true">' + paths + "</svg>"; }
+  IC.fClose = fig('<path fill="currentColor" d="M15.3 3.64a.75.75 0 0 1 1.06 1.06L11.06 10l5.3 5.3a.75.75 0 0 1-1.06 1.06L10 11.06l-5.3 5.3a.75.75 0 0 1-1.06-1.06L8.94 10l-5.3-5.3A.75.75 0 0 1 4.7 3.64L10 8.94l5.3-5.3Z"/>');
+  IC.fEdit = fig('<path fill="currentColor" fill-rule="evenodd" d="M13.32 3.28a2.42 2.42 0 0 1 3.4 3.4l-1.17 1.17-6.87 6.86c-.83.84-1.35 1.37-2 1.72-.35.2-.88.37-1.4.52-.55.15-1.18.3-1.77.44a.75.75 0 0 1-.9-.9c.14-.6.29-1.23.44-1.77.13-.46.27-.92.44-1.27l.07-.14c.36-.65.88-1.16 1.73-2l6.86-6.86 1.17-1.17ZM5.77 12.96c-.49.5-.72.77-.9 1.08-.1.18-.23.55-.38 1.08l-.13.52.52-.13c.53-.15.9-.28 1.07-.38.42-.23.77-.57 1.66-1.47l6.34-6.33-1.28-1.28-6.9 6.91Zm9.88-8.61a.94.94 0 0 0-1.27 0l-.64.64 1.28 1.27.64-.64a.94.94 0 0 0 0-1.27Z"/><path fill="currentColor" d="M14.17 15.92a.75.75 0 0 1 0 1.5h-5a.75.75 0 0 1 0-1.5h5Z"/>');
+  IC.fTrash = fig('<path fill="currentColor" d="M7.92 8.42c.41 0 .75.33.75.75v5a.75.75 0 0 1-1.5 0v-5c0-.42.33-.75.75-.75Zm4.16 0c.42 0 .75.33.75.75v5a.75.75 0 0 1-1.5 0v-5c0-.42.34-.75.75-.75Z"/><path fill="currentColor" fill-rule="evenodd" d="M10 .92c.43 0 .81 0 1.12.02.32.03.63.1.94.25l.26.16.21.16c.26.23.43.5.57.8l.2.47.22.56.33.9h3.65a.75.75 0 0 1 0 1.5h-.55l-.5 7.94c-.07 1.09-.12 1.98-.26 2.68-.14.72-.38 1.34-.9 1.83-.52.49-1.16.7-1.88.79-.71.09-1.6.09-2.7.09H9.29c-1.1 0-1.99 0-2.7-.1-.72-.09-1.36-.3-1.88-.78-.52-.5-.76-1.11-.9-1.83-.14-.7-.19-1.59-.26-2.68l-.5-7.94H2.5a.75.75 0 0 1 0-1.5h3.65l.33-.9c.15-.4.29-.75.42-1.03.14-.3.31-.57.57-.8.14-.1.28-.21.44-.3.3-.16.62-.22.94-.25.31-.02.69-.02 1.12-.02ZM5.04 13.6c.07 1.13.12 1.9.24 2.49.1.56.25.83.45 1.03.2.18.49.31 1.05.39.59.07 1.37.08 2.5.08h1.44c1.13 0 1.91-.01 2.5-.08.56-.08.85-.2 1.05-.4.2-.19.35-.46.46-1.02.11-.58.16-1.36.23-2.49l.5-7.85H4.54l.5 7.85ZM10 2.42c-.46 0-.76 0-.98.02-.2.02-.3.05-.37.08a1.3 1.3 0 0 0-.2.14 1.1 1.1 0 0 0-.2.31c-.1.21-.2.49-.37.92l-.14.37h4.51l-.14-.37-.2-.54-.17-.38a1.1 1.1 0 0 0-.2-.31 1.3 1.3 0 0 0-.2-.14c-.06-.03-.16-.06-.36-.08a12 12 0 0 0-.98-.02Z"/>');
+  IC.fMinus = fig('<path fill="currentColor" d="M16.67 9.25a.75.75 0 0 1 0 1.5H3.33a.75.75 0 0 1 0-1.5h13.34Z"/>');
+  IC.fPlus = fig('<path fill="currentColor" d="M10 2.58c.41 0 .75.34.75.75v5.92h5.92a.75.75 0 0 1 0 1.5h-5.92v5.92a.75.75 0 0 1-1.5 0v-5.92H3.33a.75.75 0 0 1 0-1.5h5.92V3.33c0-.41.34-.75.75-.75Z"/>');
+  var ARROW_L = '<path fill="currentColor" d="M8.72 4.4a.75.75 0 0 1 .89 1.2l-.02.01-.05.04-.15.11-.56.43c-.46.36-1.08.85-1.69 1.38-.61.54-1.21 1.1-1.65 1.59l-.08.09h10.4a.75.75 0 0 1 0 1.5H5.43l.08.09c.44.5 1.04 1.05 1.65 1.59.61.53 1.23 1.02 1.69 1.38l.56.43.15.11.05.04.01.01a.75.75 0 0 1-.89 1.2l-.01-.01-.02-.01-.05-.04-.16-.12-.58-.44c-.47-.37-1.11-.88-1.75-1.44a17.7 17.7 0 0 1-1.79-1.73c-.25-.28-.48-.57-.65-.85-.14-.23-.28-.52-.31-.84L3.42 10l.01-.14c.03-.32.17-.61.31-.84.17-.28.4-.57.65-.85.5-.57 1.15-1.18 1.79-1.73.64-.56 1.28-1.07 1.75-1.44l.58-.44.16-.12.05-.04.02-.01Z"/>';
+  IC.fLeft = fig(ARROW_L);
+  IC.fRight = fig(ARROW_L, "flip");
+
   IC.ruler = '<svg class="ic" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4167 12.25L22.75 14.5833M16.3333 16.3333L18.6667 18.6667M12.25 20.4167L14.5833 22.75"/><path d="M12.2913 5.4572C13.8835 3.86504 14.6796 3.06895 15.5677 2.7011C16.7517 2.21064 18.0822 2.21064 19.2664 2.7011C20.1544 3.06895 20.9505 3.86504 22.5426 5.4572C24.1348 7.04936 24.9309 7.84545 25.2987 8.73352C25.7892 9.91761 25.7892 11.2481 25.2987 12.4322C24.9309 13.3202 24.1348 14.1164 22.5426 15.7085L15.7085 22.5426C14.1164 24.1348 13.3202 24.9309 12.4322 25.2987C11.2481 25.7892 9.91761 25.7892 8.73352 25.2987C7.84545 24.9309 7.04936 24.1348 5.4572 22.5426C3.86504 20.9505 3.06895 20.1544 2.7011 19.2664C2.21064 18.0822 2.21064 16.7517 2.7011 15.5677C3.06895 14.6796 3.86504 13.8835 5.4572 12.2913L12.2913 5.4572Z"/></svg>';
   IC.basket = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6.667 9.667c.414 0 .75.336.75.75v3.333a.75.75 0 0 1-1.5 0v-3.333c0-.414.336-.75.75-.75Zm3.333 0c.414 0 .75.336.75.75v3.333a.75.75 0 0 1-1.5 0v-3.333c0-.414.336-.75.75-.75Zm3.333 0c.414 0 .75.336.75.75v3.333a.75.75 0 0 1-1.5 0v-3.333c0-.414.336-.75.75-.75Z"/><path fill="currentColor" fill-rule="evenodd" d="M12.114 2.273a.75.75 0 0 1 1.03.258l2.28 3.803h3.326a.75.75 0 0 1 0 1.5h-.198l-.866 5.195c-.163.979-.296 1.781-.483 2.41-.193.648-.468 1.198-.97 1.624-.503.426-1.092.607-1.763.69-.65.082-1.464.081-2.456.081H7.985c-.992 0-1.806 0-2.456-.08-.67-.084-1.26-.265-1.763-.691-.502-.426-.777-.977-.97-1.625-.187-.628-.32-1.43-.483-2.409l-.866-5.195H1.25a.75.75 0 0 1 0-1.5h3.325l2.282-3.803a.75.75 0 1 1 1.287.772L6.325 6.334h7.35l-1.819-3.031a.75.75 0 0 1 .258-1.03ZM3.793 12.782c.17 1.016.286 1.71.44 2.228.148.497.307.742.503.908l.077.06c.19.135.451.23.902.287.536.067 1.24.068 2.27.068h4.029c1.03 0 1.734-.001 2.27-.068.515-.065.782-.18.979-.347.196-.167.354-.411.502-.908.155-.518.271-1.212.44-2.228l.826-4.948H2.969l.824 4.948Z"/></svg>';
   var DOT = '<span class="dot" aria-hidden="true"></span>';
@@ -461,39 +486,48 @@
 
   function itemRow(it) {
     var p = productById(it.productId);
-    var meta = metaHTML(itemLines(it).map(function (l) { return l[0] + ": " + (l[0] === "Tamaño" ? shortSize(l[1]) : l[1]); }));
+    var meta = itemLines(it).map(function (l) { return l[0] + ": " + (l[0] === "Tamaño" ? shortSize(l[1]) : l[1]); }).join("  /  ");
     var flash = it.id === lastAddedId ? " flash" : "";
+    var href = "#/producto/" + p.id + "?editar=" + it.id;
     return '<article class="li' + flash + '" data-id="' + it.id + '">' +
-      '<a class="li-img" href="#/producto/' + p.id + "?editar=" + it.id + '" data-act="edit" tabindex="-1" aria-hidden="true">' + inlineStatic(it.productId, it.color, it.name || "") + "</a>" +
-      '<div class="li-body"><div class="li-top"><h3>' + esc(p.name) + "</h3>" +
-      '<a class="li-edit" data-act="edit" href="#/producto/' + p.id + "?editar=" + it.id + '" aria-label="Editar ' + esc(p.name) + '">Editar' + IC.edit + "</a></div>" +
-      '<p class="li-price">' + money(p.price * it.qty) + "</p>" +
-      '<p class="li-meta">' + meta + "</p>" +
+      '<a class="li-img" href="' + href + '" data-act="edit" tabindex="-1" aria-hidden="true">' + inlineStatic(it.productId, it.color, it.name || "") + "</a>" +
+      '<div class="li-body"><div class="li-top"><div class="li-np"><h3>' + esc(p.name) + "</h3>" +
+      '<p class="li-price">' + money(p.price * it.qty) + "</p></div>" +
+      '<a class="btn ghost sm li-edit" data-act="edit" href="' + href + '" aria-label="Editar ' + esc(p.name) + '">Editar' + IC.fEdit + "</a></div>" +
+      '<p class="li-meta">' + esc(meta) + "</p>" +
       '<div class="li-bottom"><div class="qty" role="group" aria-label="Cantidad de ' + esc(p.name) + '">' +
-      '<button type="button" data-act="qty-minus" data-id="' + it.id + '" aria-label="Quitar uno"' + (it.qty <= 1 ? " disabled" : "") + ">" + IC.minus + "</button>" +
+      '<button type="button" data-act="qty-minus" data-id="' + it.id + '" aria-label="Quitar uno"' + (it.qty <= 1 ? " disabled" : "") + ">" + IC.fMinus + "</button>" +
       '<span aria-live="polite">' + it.qty + "</span>" +
-      '<button type="button" data-act="qty-plus" data-id="' + it.id + '" aria-label="Agregar uno"' + (it.qty >= 99 ? " disabled" : "") + ">" + IC.plus + "</button></div>" +
-      '<button type="button" class="trash" data-act="remove" data-id="' + it.id + '" aria-label="Eliminar ' + esc(p.name) + '">' + IC.trash + "</button></div>" +
+      '<button type="button" data-act="qty-plus" data-id="' + it.id + '" aria-label="Agregar uno"' + (it.qty >= 99 ? " disabled" : "") + ">" + IC.fPlus + "</button></div>" +
+      '<button type="button" class="btn tertiary icon-only" data-act="remove" data-id="' + it.id + '" aria-label="Eliminar ' + esc(p.name) + '">' + IC.fTrash + "</button></div>" +
       "</div></article>";
   }
 
   function progressHTML() {
-    var t = totals(), pct = Math.min(100, Math.round(t.sub / CONFIG.freeShippingFrom * 100));
-    var msg = t.free ? "¡Listo! Tu pedido tiene <b>delivery gratis</b>"
-      : "Estás a <b>" + money(t.missing) + "</b> de obtener <b>delivery gratis</b>";
-    return '<div class="prog' + (t.free ? " full" : "") + '"><div class="prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + CONFIG.freeShippingFrom +
-      '" aria-valuenow="' + Math.min(t.sub, CONFIG.freeShippingFrom) + '" aria-label="Progreso hacia el delivery gratis"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="prog-t">' + msg + "</p></div>";
+    var P = CONFIG.promo2 || { pct: 15 }, n = bowlUnits(), done = n >= 2;
+    var pct = Math.min(100, n * 50);
+    var msg = done
+      ? "¡Listo! Tu segundo bowl tiene <b>" + P.pct + "%</b> de descuento"
+      : "Agrega otro bowl y llévalo con <b>" + P.pct + "%</b> de descuento";
+    return '<div class="prog' + (done ? " full" : "") + '"><div class="prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="2" aria-valuenow="' + Math.min(n, 2) +
+      '" aria-label="Bowls para obtener el descuento"><i style="width:' + pct + '%"></i></div>' +
+      '<p class="prog-t" aria-live="polite">' + msg + "</p></div>";
+  }
+  function discountRow(t) {
+    if (!t.disc) return "";
+    return '<div class="sum-disc"><span>Descuento ' + (CONFIG.promo2.pct) + '% segundo bowl</span><b>−' + money(t.disc) + "</b></div>";
   }
 
   function recHTML() {
-    return '<section class="rec" aria-label="Recomendados"><div class="rec-h">' + '<h3 class="ttl sm">Dearcanih' + DOT + " te recomienda</h3>" +
-      '<div class="rec-nav"><button type="button" class="iconbtn" data-act="rec-prev" aria-label="Anterior">' + IC.left + "</button>" +
-      '<button type="button" class="iconbtn" data-act="rec-next" aria-label="Siguiente">' + IC.right + "</button></div></div>" +
+    return '<section class="rec" aria-label="Recomendados"><div class="rec-h"><h3 class="rec-t">Dearcanih<span class="rec-dot" aria-hidden="true"></span> te recomienda</h3>' +
+      '<div class="rec-nav"><button type="button" class="btn tertiary icon-only" data-act="rec-prev" aria-label="Anterior">' + IC.fLeft + "</button>" +
+      '<button type="button" class="btn tertiary icon-only" data-act="rec-next" aria-label="Siguiente">' + IC.fRight + "</button></div></div>" +
       '<div class="rec-track" id="rec-track">' + PRODUCTS.map(function (p) {
-        return '<a class="rec-card" href="#/producto/' + p.id + '" aria-label="Personalizar ' + esc(p.name) + '">' +
-          '<div class="rec-art">' + inlineStatic(p.id, p.cardColor, "") + '<span class="rec-add" aria-hidden="true">' + IC.plus + "</span></div>" +
-          '<div class="rec-info"><h4>' + esc(p.name) + "</h4><p>" + money(p.price) + "</p></div></a>";
+        var m = (MEDIA.cards && MEDIA.cards[p.id]) || {};
+        var art = m.img ? '<img src="' + esc(m.img) + '" alt="" loading="lazy" decoding="async">' : inlineStatic(p.id, p.cardColor, "");
+        return '<a class="rec-card" href="#/producto/' + p.id + '" aria-label="Personalizar ' + esc(p.name) + ", " + money(p.price) + '">' +
+          '<div class="rec-art rec-' + p.id + '">' + art + "</div>" +
+          '<div class="rec-info"><h4>' + esc(p.name) + "</h4><p>" + priceTight(p.price) + "</p></div></a>";
       }).join("") + "</div></section>";
   }
   function updateRecNav() {
@@ -512,15 +546,14 @@
   }
 
   function cartDrawerHTML() {
-    var head = '<header class="dr-h"><h2 class="ttl" id="dr-t">Tu carrito' + DOT + "</h2>" +
-      '<button type="button" class="iconbtn" data-act="close-drawer" aria-label="Cerrar">' + IC.close + "</button></header>";
+    var head = '<header class="cd-h"><h2 class="cd-title" id="dr-t">Tu carrito<span class="cd-dot" aria-hidden="true"></span></h2>' +
+      '<button type="button" class="btn tertiary icon-only" data-act="close-drawer" aria-label="Cerrar">' + IC.fClose + "</button></header>";
     if (!cart.length) return head + '<div class="dr-scroll">' + emptyHTML("Tu carrito está vacío", "Elige un bowl y personalízalo con el nombre de tu engreído.") + "</div>";
     var t = totals();
-    return head + '<div class="dr-scroll"><div class="dr-pad">' + progressHTML() + '<div class="li-list">' + cart.map(itemRow).join("") + "</div></div>" + recHTML() + "</div>" +
-      '<footer class="dr-foot"><div class="sum-big"><span>Subtotal</span><b>' + money(t.sub) + "</b></div>" +
-      '<p class="note">El costo de envío se calcula al realizar el pedido</p>' +
-      '<a class="btn primary lg block" href="#/delivery">Pedir ahora</a>' +
-      '<a class="linkbtn center" href="#/carrito">Ver carrito</a></footer>';
+    return head + '<div class="dr-scroll cd-scroll"><div class="cd-content">' + progressHTML() + '<div class="li-list">' + cart.map(itemRow).join("") + "</div></div>" + recHTML() + "</div>" +
+      '<footer class="cd-foot">' + discountRow(t) + '<div class="cd-sub"><span>Subtotal</span><b>' + money(t.sub) + "</b></div>" +
+      '<p class="cd-help">El costo de envío se calcula al realizar el pedido</p>' +
+      '<a class="btn primary lg block" href="#/delivery">Pedir ahora</a></footer>';
   }
 
   function guideDrawerHTML() {
@@ -560,8 +593,9 @@
     setMenu(false);
     document.documentElement.classList.add("lock");
     renderDrawer(true);
-    var c = document.querySelector(".drawer .iconbtn"); if (c) c.focus({ preventScroll: true });
+    var c = document.querySelector(".drawer [data-act=close-drawer].btn, .drawer .gd-x, .drawer .iconbtn"); if (c) c.focus({ preventScroll: true });
     setTimeout(function () { lastAddedId = null; }, 1600);
+    if (drawerKind === "cart") setTimeout(checkPromo, REDUCED ? 0 : 380);
   }
   function closeDrawer(instant) {
     if (!drawerKind) return;
@@ -581,6 +615,62 @@
     if (drawerKind === "cart") renderDrawer();
     if (currentRoute === "carrito") viewCart();
     else if (currentRoute === "delivery") { if (!cart.length) location.hash = "#/carrito"; else paintDeliverySide(); }
+    checkPromo();
+  }
+
+  /* ---------- serpentina al desbloquear la promo del segundo bowl ---------- */
+  var promoOn = bowlUnits() >= 2;   // al cargar no se celebra
+  function visibleProg() {
+    var list = Array.prototype.slice.call(document.querySelectorAll(".drawer .prog, #app .prog"));
+    for (var i = 0; i < list.length; i++) { var r = list[i].getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) return list[i]; }
+    return null;
+  }
+  function checkPromo() {
+    var now = bowlUnits() >= 2;
+    if (now && !promoOn) {
+      var target = visibleProg();
+      if (!target) return;            // se celebra cuando el usuario vea la barra
+      celebrate(target);
+    }
+    promoOn = now;
+  }
+  var CONFETTI = ["#1762FE", "#FF8321", "#FF667C", "#FFD7CE", "#11223E", "#74633E", "#0065FF"];
+  function celebrate(target) {
+    var bar = target.querySelector(".prog-bar");
+    if (bar) { bar.classList.remove("win"); void bar.offsetWidth; bar.classList.add("win"); }
+    if (REDUCED || !document.body.animate) return;
+    var r = (bar || target).getBoundingClientRect();
+    var layer = document.createElement("div");
+    layer.className = "confetti"; layer.setAttribute("aria-hidden", "true");
+    document.body.appendChild(layer);
+    var ox = r.left + r.width / 2, oy = r.top + r.height / 2, longest = 0;
+    for (var i = 0; i < 46; i++) {
+      var streamer = i < 16, el;
+      var color = CONFETTI[i % CONFETTI.length];
+      if (streamer) {
+        el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        el.setAttribute("viewBox", "0 0 12 44"); el.setAttribute("width", "12"); el.setAttribute("height", "44");
+        el.innerHTML = '<path d="M6 2c4 4-4 6 0 10s-4 6 0 10-4 6 0 10-4 6 0 10" fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round"/>';
+      } else {
+        el = document.createElement("i");
+        el.style.background = color;
+        el.style.width = (5 + Math.random() * 5) + "px"; el.style.height = (8 + Math.random() * 6) + "px";
+        if (Math.random() < .3) el.style.borderRadius = "50%";
+      }
+      el.style.left = ox + "px"; el.style.top = oy + "px";
+      layer.appendChild(el);
+      var ang = (-90 + (Math.random() * 150 - 75)) * Math.PI / 180;
+      var power = 140 + Math.random() * 200;
+      var dx = Math.cos(ang) * power, up = Math.sin(ang) * power;
+      var fall = 260 + Math.random() * 260, rot = (Math.random() * 720 - 360) | 0, dur = 1500 + Math.random() * 1000;
+      longest = Math.max(longest, dur);
+      el.animate([
+        { transform: "translate(-50%,-50%) translate(0,0) rotate(0deg) scale(.4)", opacity: 1 },
+        { transform: "translate(-50%,-50%) translate(" + dx * .7 + "px," + up + "px) rotate(" + rot * .4 + "deg) scale(1)", opacity: 1, offset: .32 },
+        { transform: "translate(-50%,-50%) translate(" + dx + "px," + (up + fall) + "px) rotate(" + rot + "deg) scale(.9)", opacity: 0 }
+      ], { duration: dur, easing: "cubic-bezier(.2,.6,.35,1)", fill: "forwards" });
+    }
+    setTimeout(function () { layer.remove(); }, longest + 100);
   }
 
   /* ---------- página Tu carrito ---------- */
@@ -598,7 +688,7 @@
       '<div class="li-list">' + cart.map(itemRow).join("") + "</div>" +
       '<a class="addmore" href="#/" data-act="go-section" data-target="productos">' + IC.plus + "Agregar otro producto</a></div>" +
       '<aside class="summary" aria-label="Resumen del pedido">' + progressHTML() +
-      '<div class="sum-big"><span>Subtotal</span><b>' + money(t.sub) + "</b></div>" +
+       discountRow(t) + '<div class="sum-big"><span>Subtotal</span><b>' + money(t.sub) + "</b></div>" +
       '<p class="note">*El costo de envío se calcula al realizar el pedido</p>' +
       '<a class="btn primary lg block" href="#/delivery">Pedir ahora</a></aside></div></section>';
   }
@@ -654,7 +744,8 @@
     items.innerHTML = cart.map(itemRow).join("");
     prog.innerHTML = progressHTML();
     sum.innerHTML =
-      '<div class="sum-row"><span>' + plural(cartCount(), "producto", "productos") + "</span><span>" + money(t.sub) + "</span></div>" +
+      '<div class="sum-row"><span>' + plural(cartCount(), "producto", "productos") + "</span><span>" + money(t.gross) + "</span></div>" +
+      (t.disc ? '<div class="sum-row disc"><span>Descuento ' + CONFIG.promo2.pct + '% segundo bowl</span><span>−' + money(t.disc) + "</span></div>" : "") +
       '<div class="sum-row"><span>Envío</span><span>' + esc(shipText(t)) + "</span></div>" +
       '<div class="sum-row t"><span>Total</span><b>' + esc(totalText(t)) + "</b></div>" +
       (t.mode === "confirm" ? '<p class="note">El costo del envío a provincia se confirma por WhatsApp.</p>' : "");
@@ -764,6 +855,7 @@
       out.push(it.qty + "x " + p.name);
       out.push(itemLines(it).map(function (l) { return l[0] + ": " + l[1]; }).join(" · "), "");
     });
+    if (o.t.disc) { out.push("Productos: " + money(o.t.gross)); out.push("Descuento " + (CONFIG.promo2 ? CONFIG.promo2.pct : 15) + "% segundo bowl: -" + money(o.t.disc)); }
     out.push("Subtotal: " + money(o.t.sub));
     out.push("Envío: " + shipLabel(o.t));
     out.push("Total: " + (o.t.total === null ? money(o.t.sub) + " + envío" : money(o.t.total)), "");
@@ -785,7 +877,7 @@
       address: addressText(),
     };
     storeSet(KEY_LAST, JSON.stringify(order));
-    cart = []; persist(); updateHeader();
+    cart = []; persist(); updateHeader(); promoOn = false;
     try { window.open(waBase(orderText(order)), "_blank", "noopener"); } catch (e) { /* queda el botón Compartir */ }
     location.hash = "#/pedido-realizado";
   }
@@ -873,6 +965,7 @@
         ctx.textAlign = "right"; ctx.fillText(value, R, yy);
         yy += 50;
       }
+      if (o.t.disc) { row("Productos", money(o.t.gross)); row("Descuento segundo bowl", "-" + money(o.t.disc)); }
       row("Subtotal", money(o.t.sub));
       row("Envío", shipLabel(o.t));
       yy += 30;
@@ -924,7 +1017,8 @@
       '<div class="done-side"><div class="receipt" id="receipt"><div class="rc-head"><div class="rc-logo" id="rc-logo"></div>' +
       '<div class="rc-when"><span>' + IC.calendar + esc(fmtDate(o.ts)) + '</span><i aria-hidden="true"></i><span>' + IC.clock + esc(fmtTime(o.ts)) + "</span></div></div>" +
       rows +
-      '<div class="rc-sum"><div><span>Subtotal</span><span>' + money(o.t.sub) + "</span></div>" +
+      '<div class="rc-sum">' + (o.t.disc ? "<div><span>Productos</span><span>" + money(o.t.gross) + '</span></div><div class="disc"><span>Descuento segundo bowl</span><span>−' + money(o.t.disc) + "</span></div>" : "") +
+      "<div><span>Subtotal</span><span>" + money(o.t.sub) + "</span></div>" +
       "<div><span>Envío</span><span>" + esc(shipLabel(o.t)) + "</span></div>" +
       '<div class="tot"><span>Total</span><b>' + esc(o.t.total === null ? money(o.t.sub) + " + envío" : money(o.t.total)) + "</b></div></div>" +
       '<p class="rc-addr">' + IC.pin + "<span>" + esc(o.address) + "</span></p></div>" +
@@ -1166,6 +1260,7 @@
     if (e.key !== KEY_CART) return;
     var v; try { v = JSON.parse(e.newValue || "[]"); } catch (err) { v = []; }
     cart = Array.isArray(v) ? v.filter(validItem) : [];
+    promoOn = bowlUnits() >= 2;
     updateHeader(); if (drawerKind === "cart") renderDrawer();
     if (currentRoute === "carrito") viewCart();
   });
@@ -1201,6 +1296,7 @@
     app.focus({ preventScroll: true });
     if (pendingSection) { var ps = pendingSection; pendingSection = null; setTimeout(function () { goSection(ps); }, 60); }
     if (reopenDrawer) { reopenDrawer = false; openDrawer("cart"); }
+    else setTimeout(checkPromo, 450);
   }
   window.addEventListener("hashchange", route);
   route();

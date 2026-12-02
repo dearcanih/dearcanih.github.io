@@ -16,6 +16,10 @@ DC.CONFIG = {
   // Provincias con envío fijo: Lima (1501) y Callao (0701), código INEI.
   flatShippingProvinces: ["1501", "0701"],
 
+  // Promo del banner: el segundo bowl con descuento.
+  // pct: % de descuento. Se aplica a UN solo bowl: el de menor precio entre los del carrito
+  // (así, si mezclan Splash y Petal, el descuento cae en el más barato). repeat: true lo aplicaría a cada par.
+  promo2: { pct: 15, repeat: false },
   // Banner azul oscuro de arriba. Si "promo" queda vacío, el banner no se muestra.
   promo: "Llévate el segundo bowl con 15% de descuento",
 
