@@ -313,7 +313,8 @@
     if (!p) { viewNotFound("No encontramos ese producto."); return; }
     var item = editId ? cart.filter(function (i) { return i.id === editId; })[0] : null;
     var cols = colorsOf(p);
-    var startColor = cols.some(function (c) { return c.id === p.cardColor; }) ? p.cardColor : cols[0].id;
+    var pref = p.startColor || p.cardColor;
+    var startColor = cols.some(function (c) { return c.id === pref; }) ? pref : cols[0].id;
     draft = item
       ? { productId: item.productId, color: item.color, size: item.size, name: item.name || "" }
       : { productId: p.id, color: startColor, size: p.sizes[0], name: "" };
@@ -351,9 +352,9 @@
 
     app.innerHTML =
       '<div class="pdp">' +
-      '<div class="pdp-media"><div class="stage" id="stage"><div class="bowl-box">' + bowlSVG(p.id, draft.color, "") + "</div>" +
+      '<div class="pdp-media"><div class="stage stage-' + p.id + '" id="stage"><div class="bowl-box">' + bowlSVG(p.id, draft.color, "") + "</div>" +
       '<div class="legend"><span id="legend-l"></span><span id="legend-r"></span></div></div>' +
-      (gal ? '<div class="pdp-gal">' + gal + "</div>" : "") + "</div>" +
+      (gal ? '<div class="pdp-gal' + (p.galleryLayout ? " " + p.galleryLayout : "") + '">' + gal + "</div>" : "") + "</div>" +
       '<div class="pdp-info"><div class="pdp-head"><span class="tag">' + esc(DC.CATEGORIES[p.category]).toUpperCase() + "</span>" +
       '<h1 class="pdp-title">' + esc(p.name) + '<span class="pdp-dot" aria-hidden="true"></span></h1>' +
       '<p class="price">' + money(p.price) + "</p>" +
@@ -533,7 +534,7 @@
       '<ul class="gd-steps">' + steps.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></section>" +
       '<hr class="gd-hr">' +
       '<section class="gd-sec gd-sec2"><div class="gd-t2"><span class="gd-n">2</span><div><h3>Tabla de medidas</h3><p>El plato mide ' + esc(g.height) + " de alto.</p></div></div>" +
-      '<img class="gd-bowl" src="assets/medida-bowl.svg" alt="" width="144" height="101">' +
+      '<img class="gd-bowl" src="' + esc(g.drawing || "assets/medida-bowl.svg") + '" alt="" width="144" height="101">' +
       '<table class="gd-tbl"><thead><tr><th scope="col">Capacidad</th><th scope="col">Ideal para</th><th scope="col">Altura de hombros</th></tr></thead><tbody>' +
       g.rows.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td><td>" + esc(r[2]) + "</td></tr>"; }).join("") +
       "</tbody></table></section></div>" +

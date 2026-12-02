@@ -308,6 +308,8 @@ main:focus, section:focus { outline: none; }
 .legend { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; gap: 16px; padding: 24px; color: var(--g300); font-size: 16px; line-height: 1.2; }
 .pdp-gal { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .pdp-gal .media { aspect-ratio: 300 / 395; height: auto; }
+.pdp-gal.wide-last > .media:last-child { grid-column: 1 / -1; aspect-ratio: 624 / 425; }
+.stage-petal .bowl-box { width: 74.2%; margin-bottom: 14.7%; }
 .pdp-info { padding-top: 16px; align-self: start; position: sticky; top: 96px; display: flex; flex-direction: column; gap: 32px; }
 .pdp-head { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .tag { display: inline-flex; align-items: center; height: 42px; padding: 0 24px; border: 2px solid var(--info); background: var(--info-50); color: var(--info); border-radius: 100px; font-weight: 600; font-size: 18px; line-height: 1.2; }

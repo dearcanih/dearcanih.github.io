@@ -29,6 +29,7 @@ DC.PRODUCTS = [
     gallery: ["assets/splash/galeria-1.webp", "assets/splash/galeria-2.webp", "assets/splash/galeria-3.webp", "assets/splash/galeria-4.webp"],
     guide: {
       image: "assets/splash/medir.webp",
+      drawing: "assets/medida-bowl.svg",
       pet: "mascota",
       height: "8 cm",
       steps: ["Ubica sus hombros: están en la parte más alta de su espalda, justo detrás del cuello.", "Mide hasta ahí: con tu perro parado en un piso plano, mide desde el piso hasta sus hombros."],
@@ -49,19 +50,24 @@ DC.PRODUCTS = [
     includes: "Bowl de acero inoxidable",
     price: 45,
     sizes: ["675 ml"],
-    fields: ["color", "size"],
-    // PENDIENTE: confirmar los 4 colores del Petal.
-    colors: ["azul", "beige", "rosa", "gris"],
-    description: "Plato con forma de flor, hecho con material resistente de origen vegetal. Incluye un bowl de acero inoxidable fácil de retirar para su limpieza.",
+    fields: ["name", "color", "size"],
+    colors: ["azul", "beige", "naranja", "rosa"],
+    startColor: "azul",
+    description: "Plato hecho con materiales resistentes de origen vegetal. Disponible en 2 tamaños y 4 colores. Incluye plato de acero inoxidable para fácil de retirar para su limpieza.",
     details: [["Alto", "5.5 cm"], ["Medidas", "21 x 21 cm"], ["Capacidad", "675 ml"], ["Material", "Origen vegetal"], ["Incluye", "Bowl de acero inoxidable"]],
-    gallery: ["assets/fotos/petal-gato-rosa.webp", "assets/fotos/petal-gato-negro.webp", "assets/fotos/petal-gato-azul.webp", "assets/fotos/card-petal.webp"],
+    gallery: ["assets/petal/galeria-1.webp", "assets/petal/galeria-2.webp", "assets/petal/galeria-3.webp"],
+    galleryLayout: "wide-last",   // 2 fotos arriba y 1 ancha abajo, como en el Figma
     guide: {
-      image: "assets/fotos/medir-gato.webp",
+      image: "assets/petal/medir.webp",
+      drawing: "assets/medida-petal.svg",
       pet: "mascota",
       height: "5.5 cm",
-      // PENDIENTE: confirmar el rango de peso del Petal.
-      rows: [["675 ml", "Perros de hasta 10 kg", "14 cm a más"]],
+      steps: ["Ubica sus hombros: están en la parte más alta de su espalda, justo detrás del cuello.", "Mide hasta ahí: con tu perro parado en un piso plano, mide desde el piso hasta sus hombros."],
+      rows: [["675 ml", "Perros de 10 hasta 25 kg", "14 cm a más"], ["875 ml", "Perros de 25 hasta 40 kg", "14 cm a más"]],
     },
+    placeholder: "NOMBRE",
+    // texto grabado en el pétalo de abajo (mismas reglas que el Splash)
+    textArc: { cx: 238, yc: 262, R: 215, ry: 58, cap: 34, maxArc: 300 },
     cardColor: "rosa",
   },
 ];
