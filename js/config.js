@@ -67,7 +67,7 @@ DC.HOME = {
   Lista completa y medidas sugeridas en assets/fotos/LEEME.md
 */
 DC.MEDIA = {
-  hero: "assets/home/hero.webp",
+  hero: "assets/home/hero.webp?v=2",
   // card de cada producto: foto normal (sin fondo) y foto al pasar el mouse
   cards: {
     splash: { img: "assets/home/card-splash.webp", hover: ["assets/home/perro-come.webp"] },
