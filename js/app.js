@@ -52,7 +52,7 @@
     var d = {};
     try { d = loadJSON(sessionStorage, KEY_DELIV, {}) || {}; } catch (e) { d = {}; }
     return { nombres: d.nombres || "", apellidos: d.apellidos || "", provId: d.provId || "", distrito: d.distrito || "",
-             direccion: d.direccion || "", celular: d.celular || "" };
+             direccion: d.direccion || "", celular: d.celular || "", code: d.code || "" };
   })();
   function persist() { storeSet(KEY_CART, JSON.stringify(cart)); }
   function persistDelivery() { try { sessionStorage.setItem(KEY_DELIV, JSON.stringify(delivery)); } catch (e) { /* sin almacenamiento */ } }
@@ -87,17 +87,25 @@
     else disc = prices[prices.length - 1] * P.pct / 100;   // el más barato
     return Math.round(disc * 100) / 100;
   }
+  function codeValue(c) {
+    if (!c) return 0;
+    var codes = CONFIG.promoCodes || {}, key = String(c).trim().toUpperCase();
+    for (var k in codes) { if (k.toUpperCase() === key) return Number(codes[k]) || 0; }
+    return 0;
+  }
   function totals() {
     var gross = cart.reduce(function (a, it) { return a + productById(it.productId).price * it.qty; }, 0);
     var disc = promoDiscount();
-    var sub = Math.round((gross - disc) * 100) / 100;
+    var codePct = codeValue(delivery.code);
+    var codeAmt = codePct ? Math.round((gross - disc) * codePct) / 100 : 0;
+    var sub = Math.round((gross - disc - codeAmt) * 100) / 100;
     var free = cart.length > 0 && sub >= CONFIG.freeShippingFrom;
     var mode, ship = null;
     if (free) { mode = "free"; ship = 0; }
     else if (!delivery.provId) mode = "select";
     else if (CONFIG.flatShippingProvinces.indexOf(delivery.provId) !== -1) { mode = "flat"; ship = CONFIG.shippingLima; }
     else mode = "confirm";
-    return { gross: gross, disc: disc, sub: sub, ship: ship, mode: mode, total: ship === null ? null : sub + ship,
+    return { gross: gross, disc: disc, code: codePct ? { name: delivery.code, pct: codePct, amt: codeAmt } : null, sub: sub, ship: ship, mode: mode, total: ship === null ? null : sub + ship,
              missing: Math.max(0, CONFIG.freeShippingFrom - sub), free: free };
   }
   function shipText(t) {
@@ -708,12 +716,16 @@
       IC.chevron + '<ul id="' + id + '-list" class="combo-list" role="listbox" aria-label="' + label + '" hidden></ul></div>');
   }
 
+  var REQ = "Este campo es obligatorio";
+  var TAG_IC = '<svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 9.6c-.6-.6-.6-1.6 0-2.3L7.3 2.4c.4-.4 1-.6 1.6-.6l4.5.3c1.3.1 2.3 1.1 2.4 2.4l.3 4.5c0 .6-.2 1.2-.6 1.6l-4.9 4.9c-.6.6-1.6.6-2.3 0L2.4 9.6Z"/><path d="M12.4 6.6h.01M10 12.8l2.6-2.6M7.4 10.2l2.6-2.6"/></svg>';
+
   function viewDelivery() {
     if (!cart.length) { location.hash = "#/carrito"; return; }
     var t = totals();
     app.innerHTML =
-      '<section class="wrap deliv"><div class="deliv-main">' + heading("h1", "Delivery") +
-      '<p class="lead">Completa tus datos. Al enviar, se abrirá WhatsApp con tu pedido para coordinar el delivery.</p>' +
+      '<section class="deliv"><div class="deliv-main">' +
+      '<div class="dv-head"><h1 class="pdp-title">Delivery<span class="pdp-dot" aria-hidden="true"></span></h1>' +
+      '<p class="dv-lead">Al completar los datos nos contactaremos contigo para poder cotizar el delivery de forma personalizada.</p></div>' +
       '<form id="dform" novalidate autocomplete="on"><div class="fgrid">' +
       fieldHTML("f-nombres", "Nombres", '<input id="f-nombres" class="inp" type="text" autocomplete="given-name" placeholder="Ingresar" maxlength="50">') +
       fieldHTML("f-apellidos", "Apellidos", '<input id="f-apellidos" class="inp" type="text" autocomplete="family-name" placeholder="Ingresar" maxlength="50">') +
@@ -722,11 +734,12 @@
       "</div>" +
       fieldHTML("f-dir", "Dirección", '<input id="f-dir" class="inp" type="text" autocomplete="street-address" placeholder="Ingresar" maxlength="140">') +
       fieldHTML("f-cel", "Número de celular", '<div class="phone"><span aria-hidden="true">+51</span><input id="f-cel" class="inp" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Ingresar" maxlength="9" aria-label="Número de celular, 9 dígitos"></div>') +
-      '<button type="submit" class="btn primary lg block" id="place">Enviar pedido a dearcanih.' + IC.whatsapp + "</button></form>" +
-      '<a class="contact" href="' + esc(waBase(CONFIG.contactText)) + '" target="_blank" rel="noopener">¿Tienes dudas? Escríbenos</a></div>' +
+      '<button type="submit" class="btn primary lg block" id="place">Enviar mensaje a dearcanih.</button></form></div>' +
       '<aside class="deliv-side" aria-label="Resumen del pedido"><button type="button" class="sum-toggle" data-act="toggle-sum" aria-expanded="false">' +
       '<span>Resumen del pedido</span><b id="sum-mini">' + esc(totalText(t)) + "</b>" + IC.chevron + "</button>" +
-      '<div class="sum-body"><div id="deliv-sum"></div><div id="deliv-prog"></div><div class="li-list" id="deliv-items"></div></div></aside></section>';
+      '<div class="sum-body"><div id="deliv-sum"></div>' +
+      '<div class="dv-code" id="dv-code"></div>' +
+      '<hr class="dv-hr"><div id="deliv-prog"></div><div class="li-list" id="deliv-items"></div></div></aside></section>';
     document.getElementById("f-nombres").value = delivery.nombres;
     document.getElementById("f-apellidos").value = delivery.apellidos;
     document.getElementById("f-dir").value = delivery.direccion;
@@ -734,21 +747,45 @@
     var pr = delivery.provId && provById(delivery.provId);
     if (pr) document.getElementById("f-prov").value = provLabel(pr);
     document.getElementById("f-dist").value = delivery.distrito;
+    paintCode(false);
     paintDeliverySide();
+  }
+
+  function paintCode(open, msg) {
+    var box = document.getElementById("dv-code"); if (!box) return;
+    var t = totals();
+    if (t.code) {
+      box.innerHTML = '<p class="dv-code-ok">' + TAG_IC + "Código <b>" + esc(t.code.name.toUpperCase()) + "</b> aplicado (" + t.code.pct + '%)</p><button type="button" class="btn ghost sm" data-act="code-remove">Quitar</button>';
+    } else if (open) {
+      box.innerHTML = '<form class="dv-code-form" id="codeform" novalidate><input id="f-code" class="inp" type="text" placeholder="Ingresa tu código" autocomplete="off" autocapitalize="characters" maxlength="30" aria-describedby="f-code-err">' +
+        '<button type="submit" class="btn outline">Aplicar</button></form><p class="ferr" id="f-code-err" role="alert">' + (msg ? esc(msg) : "") + "</p>";
+      var inp = document.getElementById("f-code"); if (inp) inp.focus();
+    } else {
+      box.innerHTML = '<button type="button" class="btn tertiary sm dv-code-btn" data-act="code-open">' + TAG_IC + "Usa un código promocional</button>";
+    }
+  }
+  function applyCode() {
+    var inp = document.getElementById("f-code"); if (!inp) return;
+    var v = inp.value.trim();
+    if (!v) { paintCode(true, "Ingresa un código"); return; }
+    if (!codeValue(v)) { paintCode(true, "Este código no es válido"); var i2 = document.getElementById("f-code"); if (i2) { i2.value = v; i2.setAttribute("aria-invalid", "true"); } return; }
+    delivery.code = v.toUpperCase(); persistDelivery();
+    paintCode(false); paintDeliverySide(); toast("Código aplicado");
   }
 
   function paintDeliverySide() {
     var items = document.getElementById("deliv-items"), sum = document.getElementById("deliv-sum"), prog = document.getElementById("deliv-prog");
     if (!items || !sum) return;
-    var t = totals();
+    var t = totals(), n = cartCount();
     items.innerHTML = cart.map(itemRow).join("");
     prog.innerHTML = progressHTML();
+    var row = function (a, b, cls) { return '<div class="dv-row' + (cls ? " " + cls : "") + '"><span>' + a + "</span><span>" + b + "</span></div>"; };
     sum.innerHTML =
-      '<div class="sum-row"><span>' + plural(cartCount(), "producto", "productos") + "</span><span>" + money(t.gross) + "</span></div>" +
-      (t.disc ? '<div class="sum-row disc"><span>Descuento ' + CONFIG.promo2.pct + '% segundo bowl</span><span>−' + money(t.disc) + "</span></div>" : "") +
-      '<div class="sum-row"><span>Envío</span><span>' + esc(shipText(t)) + "</span></div>" +
-      '<div class="sum-row t"><span>Total</span><b>' + esc(totalText(t)) + "</b></div>" +
-      (t.mode === "confirm" ? '<p class="note">El costo del envío a provincia se confirma por WhatsApp.</p>' : "");
+      row(n + " " + (n === 1 ? "Producto" : "Productos"), money(t.gross)) +
+      (t.disc ? row("Descuento " + CONFIG.promo2.pct + "% segundo bowl", "−" + money(t.disc), "disc") : "") +
+      (t.code ? row("Código " + esc(t.code.name.toUpperCase()), "−" + money(t.code.amt), "disc") : "") +
+      row("Envío", esc(shipText(t) === "Elige tu provincia" ? "Por cotizar" : shipText(t))) +
+      ((t.disc || t.code || t.ship) ? row("Total", esc(totalText(t)), "tot") : "");
     var mini = document.getElementById("sum-mini"); if (mini) mini.textContent = totalText(t);
   }
 
@@ -825,14 +862,16 @@
     var errs = [];
     function bad(id, msg) { errs.push([id, msg]); setErr(id, msg); }
     ["f-nombres", "f-apellidos", "f-prov", "f-dist", "f-dir", "f-cel"].forEach(clearErr);
-    if (!delivery.nombres.trim()) bad("f-nombres", "Ingresa tus nombres");
-    if (!delivery.apellidos.trim()) bad("f-apellidos", "Ingresa tus apellidos");
+    if (!delivery.nombres.trim()) bad("f-nombres", REQ);
+    if (!delivery.apellidos.trim()) bad("f-apellidos", REQ);
+    var provTxt = (document.getElementById("f-prov") || {}).value, distTxt = (document.getElementById("f-dist") || {}).value;
     comboCommitText("f-prov");
-    if (!delivery.provId) bad("f-prov", "Elige una provincia de la lista");
+    if (!delivery.provId) bad("f-prov", provTxt ? "Elige una provincia de la lista" : REQ);
     comboCommitText("f-dist");
-    if (!delivery.distrito) bad("f-dist", delivery.provId ? "Elige un distrito de la lista" : "Primero elige la provincia");
-    if (!delivery.direccion.trim()) bad("f-dir", "Ingresa tu dirección");
-    if (delivery.celular.length !== 9) bad("f-cel", "Ingresa los 9 dígitos de tu celular");
+    if (!delivery.distrito) bad("f-dist", !delivery.provId ? "Primero elige la provincia" : (distTxt ? "Elige un distrito de la lista" : REQ));
+    if (!delivery.direccion.trim()) bad("f-dir", REQ);
+    if (!delivery.celular) bad("f-cel", REQ);
+    else if (delivery.celular.length !== 9) bad("f-cel", "Ingresa los 9 dígitos de tu celular");
     else if (delivery.celular.charAt(0) !== "9") bad("f-cel", "El celular debe empezar con 9");
     if (errs.length) {
       var el = document.getElementById(errs[0][0]); if (el) el.focus();
@@ -855,7 +894,9 @@
       out.push(it.qty + "x " + p.name);
       out.push(itemLines(it).map(function (l) { return l[0] + ": " + l[1]; }).join(" · "), "");
     });
-    if (o.t.disc) { out.push("Productos: " + money(o.t.gross)); out.push("Descuento " + (CONFIG.promo2 ? CONFIG.promo2.pct : 15) + "% segundo bowl: -" + money(o.t.disc)); }
+    if (o.t.disc || o.t.code) out.push("Productos: " + money(o.t.gross));
+    if (o.t.disc) out.push("Descuento " + (CONFIG.promo2 ? CONFIG.promo2.pct : 15) + "% segundo bowl: -" + money(o.t.disc));
+    if (o.t.code) out.push("Código " + o.t.code.name + " (" + o.t.code.pct + "%): -" + money(o.t.code.amt));
     out.push("Subtotal: " + money(o.t.sub));
     out.push("Envío: " + shipLabel(o.t));
     out.push("Total: " + (o.t.total === null ? money(o.t.sub) + " + envío" : money(o.t.total)), "");
@@ -878,6 +919,7 @@
     };
     storeSet(KEY_LAST, JSON.stringify(order));
     cart = []; persist(); updateHeader(); promoOn = false;
+    delivery.code = ""; persistDelivery();
     try { window.open(waBase(orderText(order)), "_blank", "noopener"); } catch (e) { /* queda el botón Compartir */ }
     location.hash = "#/pedido-realizado";
   }
@@ -965,7 +1007,9 @@
         ctx.textAlign = "right"; ctx.fillText(value, R, yy);
         yy += 50;
       }
-      if (o.t.disc) { row("Productos", money(o.t.gross)); row("Descuento segundo bowl", "-" + money(o.t.disc)); }
+      if (o.t.disc || o.t.code) row("Productos", money(o.t.gross));
+      if (o.t.disc) row("Descuento segundo bowl", "-" + money(o.t.disc));
+      if (o.t.code) row("Código " + o.t.code.name, "-" + money(o.t.code.amt));
       row("Subtotal", money(o.t.sub));
       row("Envío", shipLabel(o.t));
       yy += 30;
@@ -1017,7 +1061,9 @@
       '<div class="done-side"><div class="receipt" id="receipt"><div class="rc-head"><div class="rc-logo" id="rc-logo"></div>' +
       '<div class="rc-when"><span>' + IC.calendar + esc(fmtDate(o.ts)) + '</span><i aria-hidden="true"></i><span>' + IC.clock + esc(fmtTime(o.ts)) + "</span></div></div>" +
       rows +
-      '<div class="rc-sum">' + (o.t.disc ? "<div><span>Productos</span><span>" + money(o.t.gross) + '</span></div><div class="disc"><span>Descuento segundo bowl</span><span>−' + money(o.t.disc) + "</span></div>" : "") +
+      '<div class="rc-sum">' + (o.t.disc || o.t.code ? "<div><span>Productos</span><span>" + money(o.t.gross) + "</span></div>" : "") +
+      (o.t.disc ? '<div class="disc"><span>Descuento segundo bowl</span><span>−' + money(o.t.disc) + "</span></div>" : "") +
+      (o.t.code ? '<div class="disc"><span>Código ' + esc(o.t.code.name) + "</span><span>−" + money(o.t.code.amt) + "</span></div>" : "") +
       "<div><span>Subtotal</span><span>" + money(o.t.sub) + "</span></div>" +
       "<div><span>Envío</span><span>" + esc(shipLabel(o.t)) + "</span></div>" +
       '<div class="tot"><span>Total</span><b>' + esc(o.t.total === null ? money(o.t.sub) + " + envío" : money(o.t.total)) + "</b></div></div>" +
@@ -1132,6 +1178,8 @@
       el.closest(".acc").classList.toggle("open", open);
     }
     else if (act === "toggle-sound") { toggleSound(el); }
+    else if (act === "code-open") { paintCode(true); }
+    else if (act === "code-remove") { delivery.code = ""; persistDelivery(); paintCode(false); paintDeliverySide(); }
     else if (act === "share") { shareReceipt(); }
     else if (act === "download") { withReceipt(downloadReceipt); }
     else if (act === "color") {
@@ -1229,6 +1277,7 @@
   });
   document.addEventListener("submit", function (e) {
     if (e.target.id === "dform") { e.preventDefault(); placeOrder(); }
+    else if (e.target.id === "codeform") { e.preventDefault(); applyCode(); }
   });
   document.addEventListener("animationend", function (e) {
     if (e.animationName === "bump" || e.animationName === "pop") e.target.classList.remove("bump", "pop");

@@ -20,6 +20,9 @@ DC.CONFIG = {
   // pct: % de descuento. Se aplica a UN solo bowl: el de menor precio entre los del carrito
   // (así, si mezclan Splash y Petal, el descuento cae en el más barato). repeat: true lo aplicaría a cada par.
   promo2: { pct: 15, repeat: false },
+  // Códigos promocionales del Delivery ("Usa un código promocional"). Formato: { "CODIGO": porcentaje }.
+  // Ejemplo: { "BIENVENIDO10": 10 }. Se aplica sobre el subtotal ya con la promo del segundo bowl.
+  promoCodes: {},
   // Banner azul oscuro de arriba. Si "promo" queda vacío, el banner no se muestra.
   promo: "Llévate el segundo bowl con 15% de descuento",
 
