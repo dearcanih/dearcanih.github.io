@@ -230,7 +230,7 @@
     var n = cartCount(), b = document.getElementById("cart-count");
     b.textContent = n > 99 ? "99+" : n;
     b.classList.toggle("zero", n === 0);
-    document.getElementById("cartbtn").setAttribute("aria-label", "Abrir carrito, " + plural(n, "producto", "productos"));
+    document.getElementById("cartbtn").setAttribute("aria-label", "Ir al carrito, " + plural(n, "producto", "productos"));
     if (shownCount !== null && n !== shownCount && !REDUCED) {
       b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
     }
@@ -682,23 +682,26 @@
   }
 
   /* ---------- página Tu carrito ---------- */
+  function supMoney(n) { return '<span class="sup">S/</span>' + Number(n).toFixed(2); }
   function viewCart() {
+    var n = cartCount();
+    var head = '<div class="ct-head"><div class="ct-title"><h1 class="pdp-title">Tu carrito<span class="pdp-dot" aria-hidden="true"></span></h1>' +
+      (n ? '<span class="ct-count">(' + plural(n, "producto", "productos") + ")</span>" : "") + "</div>";
     if (!cart.length) {
-      app.innerHTML = '<section class="wrap page cartpage">' + heading("h1", "Tu carrito") +
-        emptyHTML("Todavía no hay productos aquí", "Elige un bowl y personalízalo con el nombre de tu engreído.") + "</section>";
+      app.innerHTML = '<section class="ct"><div class="ct-main">' + head + "</div>" +
+        emptyHTML("Todavía no hay productos aquí", "Elige un bowl y personalízalo con el nombre de tu engreído.") + "</div></section>";
       return;
     }
-    var t = totals(), n = cartCount();
+    var t = totals();
     app.innerHTML =
-      '<section class="wrap page cartpage"><div class="cart-grid"><div>' +
-      '<div class="cart-h">' + heading("h1", "Tu carrito") + '<span class="muted">(' + plural(n, "producto", "productos") + ")</span></div>" +
-      '<p class="lead">Los artículos en tu carrito no están reservados. Termina el proceso de compra ahora para hacerte con ellos.</p>' +
+      '<section class="ct"><div class="ct-main">' + head +
+      '<p class="ct-lead">Los artículos en tu carrito no están reservados. Termina el proceso de compra ahora para hacerte con ellos.</p></div>' +
       '<div class="li-list">' + cart.map(itemRow).join("") + "</div>" +
-      '<a class="addmore" href="#/" data-act="go-section" data-target="productos">' + IC.plus + "Agregar otro producto</a></div>" +
-      '<aside class="summary" aria-label="Resumen del pedido">' + progressHTML() +
-       discountRow(t) + '<div class="sum-big"><span>Subtotal</span><b>' + money(t.sub) + "</b></div>" +
-      '<p class="note">*El costo de envío se calcula al realizar el pedido</p>' +
-      '<a class="btn primary lg block" href="#/delivery">Pedir ahora</a></aside></div></section>';
+      '<a class="btn ghost lg ct-add" href="#/" data-act="go-section" data-target="productos">' + IC.fPlus + "Agregar otro producto</a></div>" +
+      '<aside class="ct-sum" aria-label="Resumen del pedido">' + progressHTML() +
+      '<div class="ct-totals">' + discountRow(t) + '<div class="ct-sub"><span>Subtotal</span><b>' + supMoney(t.sub) + "</b></div>" +
+      '<p class="ct-help">*El costo de envío se calcula al realizar el pedido</p></div>' +
+      '<a class="btn primary lg block" href="#/delivery">Pedir ahora</a></aside></section>';
   }
 
   /* ---------- pantalla Delivery ---------- */
@@ -1113,7 +1116,7 @@
   /* ---------- footer ---------- */
   function renderFooter(route) {
     var f = document.getElementById("site-footer");
-    if (route === "delivery") { f.hidden = true; f.innerHTML = ""; return; }
+    if (route === "delivery" || route === "carrito") { f.hidden = true; f.innerHTML = ""; return; }
     var social = [];
     if (CONFIG.social.instagram) social.push('<a href="' + esc(CONFIG.social.instagram) + '" target="_blank" rel="noopener">' + IC.instagram + "Instagram</a>");
     if (CONFIG.social.tiktok) social.push('<a href="' + esc(CONFIG.social.tiktok) + '" target="_blank" rel="noopener">' + IC.tiktok + "TikTok</a>");
