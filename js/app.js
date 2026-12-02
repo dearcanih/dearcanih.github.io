@@ -125,6 +125,9 @@
     tiktok: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.1a6.2 6.2 0 1 0 5.3 6.2V8.6a7.6 7.6 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.7Z"/></svg>',
     whatsapp: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.25 16.5A6.76 6.76 0 0 1 7.5 9.75a2.25 2.25 0 0 1 1.81-2.2l1.07 2.15-.91 1.37a.75.75 0 0 0-.07.7 5.1 5.1 0 0 0 2.83 2.83.75.75 0 0 0 .7-.06l1.38-.92 2.15 1.08a2.25 2.25 0 0 1-2.2 1.8ZM12 2.25a9.75 9.75 0 0 0-8.61 14.33l-1.06 3.19a1.5 1.5 0 0 0 1.9 1.9l3.19-1.07A9.75 9.75 0 1 0 12 2.25Zm0 18a8.2 8.2 0 0 1-4.13-1.1.75.75 0 0 0-.61-.07l-3.51 1.17 1.17-3.5a.75.75 0 0 0-.06-.62A8.25 8.25 0 1 1 12 20.25Z"/></svg>',
   };
+  // íconos exportados del UI kit de Figma
+  IC.ruler = '<svg class="ic" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4167 12.25L22.75 14.5833M16.3333 16.3333L18.6667 18.6667M12.25 20.4167L14.5833 22.75"/><path d="M12.2913 5.4572C13.8835 3.86504 14.6796 3.06895 15.5677 2.7011C16.7517 2.21064 18.0822 2.21064 19.2664 2.7011C20.1544 3.06895 20.9505 3.86504 22.5426 5.4572C24.1348 7.04936 24.9309 7.84545 25.2987 8.73352C25.7892 9.91761 25.7892 11.2481 25.2987 12.4322C24.9309 13.3202 24.1348 14.1164 22.5426 15.7085L15.7085 22.5426C14.1164 24.1348 13.3202 24.9309 12.4322 25.2987C11.2481 25.7892 9.91761 25.7892 8.73352 25.2987C7.84545 24.9309 7.04936 24.1348 5.4572 22.5426C3.86504 20.9505 3.06895 20.1544 2.7011 19.2664C2.21064 18.0822 2.21064 16.7517 2.7011 15.5677C3.06895 14.6796 3.86504 13.8835 5.4572 12.2913L12.2913 5.4572Z"/></svg>';
+  IC.basket = '<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6.667 9.667c.414 0 .75.336.75.75v3.333a.75.75 0 0 1-1.5 0v-3.333c0-.414.336-.75.75-.75Zm3.333 0c.414 0 .75.336.75.75v3.333a.75.75 0 0 1-1.5 0v-3.333c0-.414.336-.75.75-.75Zm3.333 0c.414 0 .75.336.75.75v3.333a.75.75 0 0 1-1.5 0v-3.333c0-.414.336-.75.75-.75Z"/><path fill="currentColor" fill-rule="evenodd" d="M12.114 2.273a.75.75 0 0 1 1.03.258l2.28 3.803h3.326a.75.75 0 0 1 0 1.5h-.198l-.866 5.195c-.163.979-.296 1.781-.483 2.41-.193.648-.468 1.198-.97 1.624-.503.426-1.092.607-1.763.69-.65.082-1.464.081-2.456.081H7.985c-.992 0-1.806 0-2.456-.08-.67-.084-1.26-.265-1.763-.691-.502-.426-.777-.977-.97-1.625-.187-.628-.32-1.43-.483-2.409l-.866-5.195H1.25a.75.75 0 0 1 0-1.5h3.325l2.282-3.803a.75.75 0 1 1 1.287.772L6.325 6.334h7.35l-1.819-3.031a.75.75 0 0 1 .258-1.03ZM3.793 12.782c.17 1.016.286 1.71.44 2.228.148.497.307.742.503.908l.077.06c.19.135.451.23.902.287.536.067 1.24.068 2.27.068h4.029c1.03 0 1.734-.001 2.27-.068.515-.065.782-.18.979-.347.196-.167.354-.411.502-.908.155-.518.271-1.212.44-2.228l.826-4.948H2.969l.824 4.948Z"/></svg>';
   var DOT = '<span class="dot" aria-hidden="true"></span>';
   function heading(tag, text, cls) { return "<" + tag + ' class="ttl' + (cls ? " " + cls : "") + '">' + esc(text) + DOT + "</" + tag + ">"; }
 
@@ -218,7 +221,7 @@
   }, { passive: true });
 
   /* ---------- inicio (diseño V.1, frame "Landing") ---------- */
-  function priceTight(n) { return CONFIG.currency + Number(n).toFixed(2); }
+  function priceTight(n) { return "S/" + Number(n).toFixed(2); }
   function marqueeHTML() {
     var gif = function () {
       return MEDIA.marqueeDog ? '<img class="mq-dog" src="' + esc(MEDIA.marqueeDog) + '" alt="" width="48" height="32" loading="lazy" decoding="async">' : '<i class="mq-sep" aria-hidden="true"></i>';
@@ -320,27 +323,26 @@
     var form = "";
     if (hasField(p, "name")) {
       form += '<div class="fld"><label class="fld-l" for="name">Nombre</label>' +
-        '<input id="name" class="field" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" ' +
-        'aria-describedby="name-hint name-err" placeholder="Nombre" value="' + esc(draft.name) + '">' +
-        '<div class="fld-help"><p id="name-hint">Letras, tildes y Ñ. Si lo dejas vacío, el bowl va sin nombre.</p><p class="cnt" aria-hidden="true"><span id="cnt">' + draft.name.length + "</span>/" + CONFIG.nameMax + "</p></div>" +
-        '<p class="err" id="name-err" role="alert"></p></div>';
+        '<div class="fld-group"><input id="name" class="field" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" ' +
+        'aria-describedby="name-hint" placeholder="Nombre" value="' + esc(draft.name) + '">' +
+        '<div class="fld-help"><p id="name-hint" aria-live="polite">' + NAME_HELP + '</p><p class="cnt" aria-hidden="true"><span id="cnt">' + draft.name.length + "</span>/" + CONFIG.nameMax + "</p></div></div></div>";
     }
     if (hasField(p, "color")) {
-      form += '<fieldset class="sel"><legend class="sel-h"><span class="fld-l">Color</span><span class="sel-v" id="color-label">' + esc(colorById(draft.color).label) + "</span></legend>" +
+      form += '<fieldset class="sel"><legend class="sel-h"><span class="sel-t"><span class="sel-l">Color</span><span class="sel-v" id="color-label">' + esc(colorById(draft.color).label) + "</span></span></legend>" +
         '<div class="swatches" role="radiogroup" aria-label="Color">' +
         cols.map(function (c) {
           var on = c.id === draft.color;
           return '<button type="button" class="sw' + (on ? " on" : "") + '" role="radio" aria-checked="' + on + '" aria-label="' + esc(c.label) +
-            '" data-act="color" data-color="' + c.id + '"><span style="background:' + c.up + '"></span></button>';
+            '" data-act="color" data-color="' + c.id + '"><span style="background:' + (c.sw || c.up) + '"></span></button>';
         }).join("") + "</div></fieldset>";
     }
     if (hasField(p, "size")) {
-      form += '<fieldset class="sel"><legend class="sel-h"><span class="fld-l">Tamaño</span></legend>' +
-        (p.guide ? '<button type="button" class="guide-btn" data-act="open-guide">' + IC.tag + "Guía de tallas</button>" : "") +
+      form += '<fieldset class="sel"><legend class="sel-h"><span class="sel-t"><span class="sel-l">Tamaño</span></span>' +
+        (p.guide ? '<button type="button" class="btn ghost guide-btn" data-act="open-guide">' + IC.ruler + "Guía de tallas</button>" : "") + "</legend>" +
         '<div class="pills" role="radiogroup" aria-label="Tamaño">' +
-        p.sizes.map(function (s) {
-          var on = s === draft.size;
-          return '<button type="button" class="pill' + (on ? " on" : "") + '" role="radio" aria-checked="' + on + '" data-act="size" data-size="' + esc(s) + '">' + esc(s) + "</button>";
+        p.sizes.map(function (sz) {
+          var on = sz === draft.size;
+          return '<button type="button" class="pill' + (on ? " on" : "") + '" role="radio" aria-checked="' + on + '" data-act="size" data-size="' + esc(sz) + '">' + esc(sz) + "</button>";
         }).join("") + "</div></fieldset>";
     }
     var details = '<dl class="kv">' + (p.details || []).map(function (d) { return "<div><dt>" + esc(d[0]) + "</dt><dd>" + esc(d[1]) + "</dd></div>"; }).join("") + "</dl>";
@@ -348,16 +350,18 @@
     var gal = (p.gallery || []).map(function (src) { return media(src, p.name + " en uso", "", { pid: p.id }); }).join("");
 
     app.innerHTML =
-      '<div class="pdp wrap">' +
+      '<div class="pdp">' +
       '<div class="pdp-media"><div class="stage" id="stage"><div class="bowl-box">' + bowlSVG(p.id, draft.color, "") + "</div>" +
       '<div class="legend"><span id="legend-l"></span><span id="legend-r"></span></div></div>' +
       (gal ? '<div class="pdp-gal">' + gal + "</div>" : "") + "</div>" +
       '<div class="pdp-info"><div class="pdp-head"><span class="tag">' + esc(DC.CATEGORIES[p.category]).toUpperCase() + "</span>" +
-      heading("h1", p.name) + '<p class="price">' + money(p.price) + "</p>" +
-      '<p class="desc">' + esc(p.description || "") + "</p></div><hr>" +
+      '<h1 class="pdp-title">' + esc(p.name) + '<span class="pdp-dot" aria-hidden="true"></span></h1>' +
+      '<p class="price">' + money(p.price) + "</p>" +
+      '<p class="desc">' + esc(p.description || "") + "</p></div>" +
+      '<hr class="pdp-hr">' +
       '<div class="pdp-form">' + form + "</div>" +
       '<div class="pdp-actions">' +
-      '<button type="button" class="btn outline lg block" id="add" data-act="add">' + (editingId ? "Guardar cambios" + IC.check : "Añadir al carrito" + IC.cart) + "</button>" +
+      '<button type="button" class="btn outline lg block" id="add" data-act="add">' + (editingId ? "Guardar cambios" + IC.check : "Añadir al carrito" + IC.basket) + "</button>" +
       (editingId ? '<a class="btn ghost lg block" href="' + esc(editFrom && editFrom.hash ? editFrom.hash : "#/carrito") + '">Cancelar</a>'
         : '<button type="button" class="btn primary lg block" data-act="buy">Comprar ahora' + IC.right + "</button>") +
       "</div>" +
@@ -366,6 +370,8 @@
     paintPreview();
   }
 
+  var NAME_HELP = "Letras, tildes y Ñ. Si lo dejas vacío, el bowl va sin nombre.";
+  var NAME_ERR = "Solo letras, tildes y Ñ. Máximo " + CONFIG.nameMax + " caracteres.";
   function paintPreview() {
     var p = productById(draft.productId), c = colorById(draft.color);
     var svg = document.querySelector("#stage .bowl");
@@ -390,17 +396,14 @@
     var caret = input.selectionStart == null ? raw.length : input.selectionStart;
     var cleaned = sanitizeName(raw);
     var caretClean = sanitizeName(raw.slice(0, caret)).length;
-    var err = document.getElementById("name-err"), fld = input.closest(".fld");
-    err.textContent = "";
+    var hint = document.getElementById("name-hint"), fld = input.closest(".fld");
+    var bad = cleaned.length > CONFIG.nameMax || (sanitizeName(raw) !== raw.toUpperCase() && raw.length > 0);
+    if (cleaned.length > CONFIG.nameMax) cleaned = cleaned.slice(0, CONFIG.nameMax);
     fld.classList.remove("bad");
-    if (cleaned.length > CONFIG.nameMax) {
-      cleaned = cleaned.slice(0, CONFIG.nameMax);
-      err.textContent = "Máximo " + CONFIG.nameMax + " caracteres.";
-      void fld.offsetWidth; fld.classList.add("bad");
-    } else if (sanitizeName(raw) !== raw.toUpperCase() && raw.length) {
-      err.textContent = "Solo letras, tildes y Ñ.";
-      void fld.offsetWidth; fld.classList.add("bad");
-    }
+    if (bad) { void fld.offsetWidth; fld.classList.add("bad"); hint.textContent = NAME_ERR; }
+    else hint.textContent = NAME_HELP;
+    clearTimeout(onNameInput._t);
+    if (bad) onNameInput._t = setTimeout(function () { if (document.body.contains(fld)) { fld.classList.remove("bad"); hint.textContent = NAME_HELP; } }, 2600);
     if (cleaned !== raw) {
       input.value = cleaned;
       var pos = Math.min(caretClean, cleaned.length);
@@ -433,7 +436,7 @@
     var btn = document.getElementById("add");
     if (btn && !REDUCED) {
       btn.classList.add("done"); btn.innerHTML = "Añadido" + IC.check;
-      setTimeout(function () { if (document.body.contains(btn)) { btn.classList.remove("done"); btn.innerHTML = "Añadir al carrito" + IC.cart; } }, 1400);
+      setTimeout(function () { if (document.body.contains(btn)) { btn.classList.remove("done"); btn.innerHTML = "Añadir al carrito" + IC.basket; } }, 1400);
     }
     setTimeout(function () { openDrawer("cart", btn); }, REDUCED ? 0 : 260);
   }
@@ -521,22 +524,21 @@
 
   function guideDrawerHTML() {
     var p = productById(draft ? draft.productId : "splash") || PRODUCTS[0], g = p.guide;
-    var pet = g.pet || "mascota";
-    return '<header class="dr-h sm"><h2 id="dr-t">Guía de tallas</h2>' +
-      '<button type="button" class="iconbtn" data-act="close-drawer" aria-label="Cerrar">' + IC.close + "</button></header>" +
-      '<div class="dr-scroll"><div class="dr-pad guide">' +
-      '<section><h3 class="step"><span>1</span>Mide a tu ' + pet + "</h3>" +
-      '<div class="guide-img">' + media(g.image, "Cómo medir: desde el piso hasta los hombros, no hasta la cabeza", "", { hide: true }) + "</div>" +
-      '<ul class="bul"><li><b>Ubica sus hombros:</b> están en la parte más alta de su espalda, justo detrás del cuello.</li>' +
-      "<li><b>Mide hasta ahí:</b> con tu " + pet + " de pie en un piso plano, mide desde el piso hasta sus hombros.</li></ul></section>" +
-      '<section><h3 class="step"><span>2</span>Tabla de medidas</h3><p class="muted">El plato mide ' + esc(g.height) + " de alto.</p>" +
-      '<div class="guide-bowl">' + inlineStatic(p.id, "azul", "") + "</div>" +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">Capacidad</th><th scope="col">Ideal para</th><th scope="col">Altura de hombros</th></tr></thead><tbody>' +
+    var steps = g.steps || ["Ubica sus hombros: están en la parte más alta de su espalda, justo detrás del cuello.", "Mide hasta ahí: con tu mascota de pie en un piso plano, mide desde el piso hasta sus hombros."];
+    return '<header class="gd-h"><h2 id="dr-t">Guía de tallas</h2>' +
+      '<button type="button" class="gd-x" data-act="close-drawer" aria-label="Cerrar">×</button></header>' +
+      '<div class="dr-scroll gd-body">' +
+      '<section class="gd-sec"><h3 class="gd-t"><span class="gd-n">1</span>Mide a tu ' + esc(g.pet || "mascota") + "</h3>" +
+      '<div class="gd-ilus">' + media(g.image, "Cómo medir: desde el piso hasta los hombros, no hasta la cabeza", "", { hide: true }) + "</div>" +
+      '<ul class="gd-steps">' + steps.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></section>" +
+      '<hr class="gd-hr">' +
+      '<section class="gd-sec gd-sec2"><div class="gd-t2"><span class="gd-n">2</span><div><h3>Tabla de medidas</h3><p>El plato mide ' + esc(g.height) + " de alto.</p></div></div>" +
+      '<img class="gd-bowl" src="assets/medida-bowl.svg" alt="" width="144" height="101">' +
+      '<table class="gd-tbl"><thead><tr><th scope="col">Capacidad</th><th scope="col">Ideal para</th><th scope="col">Altura de hombros</th></tr></thead><tbody>' +
       g.rows.map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td><td>" + esc(r[2]) + "</td></tr>"; }).join("") +
-      "</tbody></table></div></section></div></div>" +
-      '<footer class="dr-foot"><button type="button" class="btn primary lg block" data-act="close-drawer">Entendido</button></footer>';
+      "</tbody></table></section></div>" +
+      '<footer class="gd-foot"><button type="button" class="btn primary lg block" data-act="close-drawer">Entendido</button></footer>';
   }
-
   function renderDrawer(animate) {
     var root = document.getElementById("drawer-root");
     if (!drawerKind) { root.innerHTML = ""; return; }
