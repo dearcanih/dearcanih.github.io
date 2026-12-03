@@ -324,7 +324,7 @@ main:focus, section:focus { outline: none; }
 .pdp-form { display: flex; flex-direction: column; gap: 48px; }
 
 /* Input (componente 215:2854): Enable, Hover, Focus, Error */
-.fld { display: flex; flex-direction: column; gap: 16px; }
+.fld { display: flex; flex-direction: column; gap: 8px; }
 .fld-l { font-size: 20px; font-weight: 500; line-height: 1.2; color: var(--g500); }
 .fld-group { display: flex; flex-direction: column; gap: 8px; }
 .field {
