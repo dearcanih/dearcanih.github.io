@@ -690,7 +690,7 @@ main:focus, section:focus { outline: none; }
 .done-msg h1 { font-style: italic; font-weight: 400; font-size: clamp(48px, 5.5vw, 72px); line-height: 1.2; color: var(--ink); animation: rise .8s var(--ease-out) both; }
 .done-l1 { font-size: 20px; font-weight: 500; margin-top: 8px; }
 .done-l2 { font-size: 16px; margin-top: 4px; }
-.done-dog { width: min(390px, 86%); margin-top: 32px; animation: rise .9s .2s var(--ease-out) both; }
+.done-dog { width: min(420px, 94%); margin-top: 32px; animation: rise .9s .2s var(--ease-out) both; }
 .done-dog .media { background: transparent; }
 .done-dog .media::before { display: none; }
 .done-dog img { object-fit: contain; height: auto; }
@@ -819,7 +819,7 @@ main:focus, section:focus { outline: none; }
   .fgrid { grid-template-columns: 1fr; }
 
   .done { padding-top: 8px; }
-  .done-dog { width: 236px; margin-top: 20px; }
+  .done-dog { width: 280px; margin-top: 20px; }
   .receipt { padding: 20px 16px 16px; }
 
   .foot-in { padding-top: 48px; }
