@@ -269,7 +269,7 @@
       : '<div class="ph-art">' + inlineStatic(p.id, p.cardColor, "") + "</div>";
     var hover = (m.hover || []).map(function (src, i) { return '<img class="h' + i + '" src="' + esc(src) + '" alt="" loading="lazy" decoding="async">'; }).join("");
     return '<a class="pcard rv" href="#/producto/' + p.id + '" aria-label="' + esc(p.name) + ", " + plural(cols.length, "color", "colores") + ", " + money(p.price) + '">' +
-      '<div class="pc-def"><div class="pc-top"><span class="tag">' + esc(DC.CATEGORIES[p.category]).toUpperCase() + "</span></div>" +
+      '<div class="pc-def"><div class="pc-top"><span class="tag">' + esc(DC.CATEGORIES[p.category]) + "</span></div>" +
       '<div class="pc-img pc-' + p.id + '">' + art + "</div>" +
       '<div class="pc-info"><p class="pc-cols">' + plural(cols.length, "color", "colores") + '</p><div class="pc-row"><h3>' + esc(p.name) + "</h3><b>" + priceTight(p.price) + "</b></div></div></div>" +
       '<div class="pc-hov" aria-hidden="true">' + hover + '<span class="pc-btn">Personalizar' + IC.right + "</span></div></a>";
@@ -388,7 +388,7 @@
       '<div class="pdp-media"><div class="stage stage-' + p.id + '" id="stage"><div class="bowl-box">' + bowlSVG(p.id, draft.color, "") + "</div>" +
       '<div class="legend"><span id="legend-l"></span><span id="legend-r"></span></div></div>' +
       (gal ? '<div class="pdp-gal' + (p.galleryLayout ? " " + p.galleryLayout : "") + '">' + gal + "</div>" : "") + "</div>" +
-      '<div class="pdp-info"><div class="pdp-head"><span class="tag">' + esc(DC.CATEGORIES[p.category]).toUpperCase() + "</span>" +
+      '<div class="pdp-info"><div class="pdp-head"><span class="tag">' + esc(DC.CATEGORIES[p.category]) + "</span>" +
       '<h1 class="pdp-title">' + esc(p.name) + '<span class="pdp-dot" aria-hidden="true"></span></h1>' +
       '<p class="price">' + money(p.price) + "</p>" +
       '<p class="desc">' + esc(p.description || "") + "</p></div>" +

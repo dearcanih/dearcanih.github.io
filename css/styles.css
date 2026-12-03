@@ -207,8 +207,7 @@ main:focus, section:focus { outline: none; }
 
 .pcard { position: relative; display: block; aspect-ratio: 426 / 700; background: var(--cream); color: var(--g400); text-decoration: none; overflow: hidden; }
 .pc-def { position: absolute; inset: 0; padding: 16px; display: flex; flex-direction: column; }
-.pc-top { display: flex; justify-content: flex-end; padding: 16px; height: 74px; flex: none; }
-.pc-top .tag { padding: 6px 22px; font-size: 18px; }
+.pc-top { display: flex; justify-content: flex-end; padding: 16px; height: 65px; flex: none; }
 .pc-img { position: relative; flex: 1; overflow: hidden; }
 .pc-img .flo-x, .pc-img .flo-y, .pc-img .flo-r { position: absolute; inset: 0; }
 .pc-img img { position: absolute; max-width: none; opacity: 0; transition: opacity .5s var(--ease); }
@@ -312,7 +311,8 @@ main:focus, section:focus { outline: none; }
 .stage-petal .bowl-box { width: 74.2%; margin-bottom: 14.7%; }
 .pdp-info { padding-top: 16px; align-self: start; position: sticky; top: 96px; display: flex; flex-direction: column; gap: 32px; }
 .pdp-head { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.tag { display: inline-flex; align-items: center; height: 42px; padding: 0 24px; border: 2px solid var(--info); background: var(--info-50); color: var(--info); border-radius: 100px; font-weight: 600; font-size: 18px; line-height: 1.2; }
+/* Tags (Figma 189:1714): 33 px de alto, texto 14 SemiBold */
+.tag { display: inline-flex; align-items: center; height: 33px; padding: 0 16px; border: 2px solid var(--info); background: var(--info-50); color: var(--info); border-radius: 100px; font-weight: 600; font-size: 14px; line-height: 1.2; }
 .pdp-title { font-size: clamp(40px, 3.9vw, 56px); font-weight: 600; line-height: 1.2; color: var(--ink); display: flex; align-items: flex-end; gap: 4px; }
 .pdp-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--blue); margin: 0 5px .37em 1px; flex: none; }
 .price { font-size: clamp(26px, 2.22vw, 32px); font-weight: 600; line-height: 1.2; color: var(--g400); }
