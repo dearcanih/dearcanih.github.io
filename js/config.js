@@ -87,5 +87,5 @@ DC.MEDIA = {
   gallery: ["assets/home/galeria-1.webp", "assets/home/galeria-2.webp", "assets/home/galeria-3.webp", "assets/home/galeria-4.webp"],
   marqueeDog: "assets/home/perrito-cola.webp",  // GIF del Figma (convertido a WebP animado)
   signature: "assets/home/firma.svg",
-  thanksDog: "assets/gracias.svg?v=6",
+  thanksDog: "assets/gracias.svg?v=7",
 };
