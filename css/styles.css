@@ -134,7 +134,7 @@ main:focus, section:focus { outline: none; }
 .logo { display: block; width: 84px; line-height: 0; justify-self: center; }
 .logo svg { width: 100%; height: auto; }
 .nav-end { display: flex; justify-content: flex-end; }
-.cartbtn { display: inline-flex; align-items: center; gap: 4px; padding: 6px; color: var(--navy); }
+.cartbtn { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px; color: var(--navy); }
 .cartbtn svg { width: 28px; height: 28px; transition: transform .25s var(--ease); }
 .cartbtn:hover svg { transform: rotate(-8deg); }
 .badge {
