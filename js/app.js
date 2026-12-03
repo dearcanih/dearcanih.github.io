@@ -1369,4 +1369,18 @@
   }
   window.addEventListener("hashchange", route);
   route();
+
+  /* si se publicó una versión nueva, recarga sola (evita quedarse con una copia vieja en caché) */
+  function checkVersion() {
+    var sc = document.querySelector('script[src*="app.js"]'), cur = sc && sc.src.match(/v=(\d+)/);
+    if (!cur || !window.fetch) return;
+    fetch("./?nv=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = t.match(/app\.js\?v=(\d+)/);
+      if (!m || m[1] === cur[1]) return;
+      try { if (sessionStorage.getItem("dc-reloaded") === m[1]) return; sessionStorage.setItem("dc-reloaded", m[1]); } catch (e) { return; }
+      location.reload();
+    }).catch(function () {});
+  }
+  checkVersion();
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") checkVersion(); });
 })();

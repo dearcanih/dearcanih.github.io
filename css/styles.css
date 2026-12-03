@@ -462,7 +462,6 @@ main:focus, section:focus { outline: none; }
 /* Cart item (Figma) */
 .li-list { display: flex; flex-direction: column; }
 .li { display: grid; grid-template-columns: 180px 1fr; padding: 16px 0; border-bottom: 1px solid #E9E9E9; transition: height .28s var(--ease), opacity .28s, transform .28s, padding .28s; }
-.li.flash { animation: flash 1.6s var(--ease); }
 .li.out { height: 0 !important; opacity: 0; transform: translateX(24px); padding-top: 0; padding-bottom: 0; overflow: hidden; }
 .li-img { aspect-ratio: 1; background: var(--cream); display: grid; place-items: center; }
 .li-img svg { width: 67%; height: auto; transition: transform .4s var(--ease-out); }
