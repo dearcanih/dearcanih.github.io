@@ -15,9 +15,9 @@
   var META = DC.GLYPH_META;
   var BASE = { "Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U", "Ñ": "N" };
 
-  // Minúsculas: si la fuente no trae la letra en minúscula, se dibuja la mayúscula
-  // más pequeña (versalita) para que la vista previa respete lo que escribió el cliente.
-  var SMALL = 0.74;
+  // Mayúsculas y minúsculas salen de Cookies. Si falta una minúscula (Cookies no trae la "v"),
+  // se dibuja la mayúscula un poco más chica para que mantenga la altura de las minúsculas.
+  var SMALL = 0.91;
   function layout(text) {
     var items = [];
     var x = 0;
@@ -26,11 +26,12 @@
       if (ch === " ") { x += META.space; continue; }
       var up = ch.toUpperCase();
       var lower = ch !== up;
-      var own = lower && G[ch] ? ch : null;          // minúscula real, si existe en la fuente
-      var key = own || BASE[up] || up;
+      var baseUp = BASE[up] || up;                     // Á -> A, Ñ -> N
+      var key = lower ? baseUp.toLowerCase() : baseUp;
+      var s0 = 1;
+      if (!G[key] && lower && G[baseUp]) { key = baseUp; s0 = SMALL; }
       var g = G[key];
       if (!g) continue;
-      var s0 = lower && !own ? SMALL : 1;
       items.push({ k: key, x: x, y: 0, s: s0 });
       var bb = g.bb;
       var w = (bb[2] - bb[0]) * s0;
@@ -41,14 +42,13 @@
         var s = (0.75 * w) / (tb[2] - tb[0]);
         var cxg = ((bb[0] + bb[2]) / 2) * s0;
         var tc = ((tb[0] + tb[2]) / 2) * s;
-        items.push({ k: "tilde", x: x + cxg - tc, y: top + 25 * s0 - tb[1] * s, s: s });
-      } else if (BASE[up] && !own) {
+        items.push({ k: "tilde", x: x + cxg - tc, y: top + 25 - tb[1] * s, s: s });
+      } else if (BASE[up]) {
         var a = G.acute;
         var ab = a.bb;
-        var sa = s0;
-        var cx2 = ((bb[0] + bb[2]) / 2) * s0 + 0.08 * w + 8 * s0;
-        var ac = ((ab[0] + ab[2]) / 2) * sa;
-        items.push({ k: "acute", x: x + cx2 - ac, y: top + 20 * s0 - ab[1] * sa, s: sa });
+        var cx2 = ((bb[0] + bb[2]) / 2) * s0 + 0.08 * w + 8;
+        var ac = (ab[0] + ab[2]) / 2;
+        items.push({ k: "acute", x: x + cx2 - ac, y: top + 20 - ab[1], s: 1 });
       }
       x += g.adv * s0;
     }

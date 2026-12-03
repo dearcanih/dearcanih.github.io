@@ -70,7 +70,8 @@ def build_glyphs(ttf_path):
     gs = font.getGlyphSet()
     hm = font["hmtx"]
     out = {}
-    wanted = {ch: ord(ch) for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+    # Mayúsculas y minúsculas (las que la fuente traiga; Cookies no trae la "v" minúscula)
+    wanted = {ch: ord(ch) for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" if ord(ch) in cmap}
     wanted["acute"] = 0xB4
     wanted["tilde"] = 0x7E
     for key, cp in wanted.items():
