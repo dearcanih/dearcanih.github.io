@@ -848,14 +848,16 @@ main:focus, section:focus { outline: none; }
 .btn.tertiary.icon-only:active { background: #BBBBBB; }
 .combo > .ic { top: 50%; margin-top: -10px; }
 @media (max-width: 860px) {
-  .btn { --h: 40px; padding: 0 20px; font-size: 16px; }
-  .btn.lg, .pdp-actions .btn.outline.lg { --h: 44px; padding: 0 24px; font-size: 16px; }
+  .btn { --h: 44px; padding: 0 20px; font-size: 16px; }
+  .btn.lg, .pdp-actions .btn.outline.lg { --h: 48px; padding: 0 24px; font-size: 16px; }
   .btn.sm, .btn.sm.ghost { --h: 34px; padding: 0 12px; }
   .btn.guide-btn { --h: 40px; font-size: 14px; }
   .btn.icon-only { --h: 34px; width: 34px; padding: 0; }
-  .gal-h .btn { height: 44px; }
-  .inp, .phone { height: 40px; }
-  .dv-code-form .inp { height: 40px; }
-  .field { height: 44px; font-size: 16px; padding: 0 12px; }
-  .pill { height: 38px; padding: 0 18px; font-size: 16px; }
+  .gal-h .btn { height: 48px; }
+  .inp, .phone { height: 48px; }
+  .dv-code-form .inp { height: 44px; }
+  .field { height: 48px; font-size: 16px; padding: 0 12px; }
+  .pill { height: 40px; padding: 0 20px; font-size: 16px; }
+  .fg { gap: 8px; }
+  #dform { gap: 20px; }
 }
