@@ -892,27 +892,36 @@
 
   /* ---------- mensaje de WhatsApp ---------- */
   function addressText() {
-    var p = provById(delivery.provId);
-    return delivery.direccion.trim() + ", " + delivery.distrito + ", " + (p ? provLabel(p) : "");
+    var p = provById(delivery.provId), seen = {}, parts = [];
+    [delivery.direccion.trim(), delivery.distrito].concat(p ? provLabel(p).split(", ") : []).forEach(function (x) {
+      var k = (x || "").trim().toLowerCase(); if (!k || seen[k]) return; seen[k] = 1; parts.push(x.trim());
+    });
+    return parts.join(", ");
   }
   function phoneText(c) { return c.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3"); }
   function shipLabel(t) { return t.mode === "free" ? "Gratis" : t.mode === "flat" ? money(t.ship) : "Por cotizar"; }
   function orderText(o) {
-    var out = ["Hola Dearcanih, quiero hacer un pedido", "", "Pedido del " + fmtDate(o.ts) + ", " + fmtTime(o.ts), ""];
+    var SEP = "━━━━━━━━━━━━━━━━", t = o.t;
+    function m(n) { return "S/ " + Number(n).toFixed(2); }
+    var out = ["¡Hola dear canih.! 👋 Quiero hacer este pedido:", "", "🧾 *Pedido* · " + fmtDate(o.ts) + ", " + fmtTime(o.ts), SEP];
+    var blocks = [], cheap = null;
     o.items.forEach(function (it) {
       var p = productById(it.productId); if (!p) return;
-      out.push(it.qty + "x " + p.name);
-      out.push(itemLines(it).map(function (l) { return l[0] + ": " + l[1]; }).join(" · "), "");
+      if (!cheap || p.price < cheap.price) cheap = p;
+      blocks.push(["🥣 *" + it.qty + " × " + p.name + "*  ·  " + m(p.price * it.qty)].concat(
+        itemLines(it).map(function (l) { return "• " + l[0] + ": " + l[1]; })).join("\n"));
     });
-    if (o.t.disc || o.t.code) out.push("Productos: " + money(o.t.gross));
-    if (o.t.disc) out.push("Descuento " + (CONFIG.promo2 ? CONFIG.promo2.pct : 15) + "% segundo bowl: -" + money(o.t.disc));
-    if (o.t.code) out.push("Código " + o.t.code.name + " (" + o.t.code.pct + "%): -" + money(o.t.code.amt));
-    out.push("Subtotal: " + money(o.t.sub));
-    out.push("Envío: " + shipLabel(o.t));
-    out.push("Total: " + (o.t.total === null ? money(o.t.sub) + " + envío" : money(o.t.total)), "");
-    out.push("Cliente: " + o.customer.name);
-    out.push("Celular: " + phoneText(o.customer.phone));
-    out.push("Dirección: " + o.address);
+    out.push(blocks.join("\n\n"), SEP);
+    out.push("Productos: " + m(t.gross));
+    if (t.disc) {
+      var P = CONFIG.promo2 || { pct: 15 };
+      out.push("Descuento 2do bowl (" + P.pct + "%)" + (!P.repeat && cheap ? " · " + cheap.name : "") + ": -" + m(t.disc));
+    }
+    if (t.code) out.push("Código " + t.code.name + " (" + t.code.pct + "%): -" + m(t.code.amt));
+    if (t.mode === "flat") out.push("Subtotal: " + m(t.sub));
+    out.push("Envío: " + (t.mode === "free" ? "Gratis" : t.mode === "flat" ? m(t.ship) : "Por cotizar"));
+    out.push("*Total: " + (t.total === null ? m(t.sub) + " + envío" : m(t.total)) + "*", SEP);
+    out.push("👤 " + o.customer.name, "📱 " + phoneText(o.customer.phone), "📍 " + o.address);
     return out.join("\n");
   }
 
