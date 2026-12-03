@@ -904,12 +904,12 @@
   function orderText(o) {
     var SEP = "━━━━━━━━━━━━━━━━", t = o.t;
     function m(n) { return "S/ " + Number(n).toFixed(2); }
-    var out = ["¡Hola dear canih.! 👋 Quiero hacer este pedido:", "", "🧾 *Pedido* · " + fmtDate(o.ts) + ", " + fmtTime(o.ts), SEP];
+    var out = ["¡Hola dear canih.! ✋ Quiero hacer este pedido:", "", "✅ *Pedido* · " + fmtDate(o.ts) + ", " + fmtTime(o.ts), SEP];
     var blocks = [], cheap = null;
     o.items.forEach(function (it) {
       var p = productById(it.productId); if (!p) return;
       if (!cheap || p.price < cheap.price) cheap = p;
-      blocks.push(["🥣 *" + it.qty + " × " + p.name + "*  ·  " + m(p.price * it.qty)].concat(
+      blocks.push(["⭐ *" + it.qty + " × " + p.name + "*  ·  " + m(p.price * it.qty)].concat(
         itemLines(it).map(function (l) { return "• " + l[0] + ": " + l[1]; })).join("\n"));
     });
     out.push(blocks.join("\n\n"), SEP);
@@ -922,7 +922,7 @@
     if (t.mode === "flat") out.push("Subtotal: " + m(t.sub));
     out.push("Envío: " + (t.mode === "free" ? "Gratis" : t.mode === "flat" ? m(t.ship) : "Por cotizar"));
     out.push("*Total: " + (t.total === null ? m(t.sub) + " + envío" : m(t.total)) + "*", SEP);
-    out.push("👤 " + o.customer.name, "📱 " + phoneText(o.customer.phone), "📍 " + o.address);
+    out.push("☺ " + o.customer.name, "☎ " + phoneText(o.customer.phone), "⌂ " + o.address);
     return out.join("\n");
   }
 
