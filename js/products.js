@@ -50,7 +50,7 @@ DC.PRODUCTS = [
     includes: "Bowl de acero inoxidable",
     price: 45,
     sizes: ["675 ml"],
-    fields: ["name", "color", "size"],
+    fields: ["color", "size"],
     colors: ["azul", "beige", "naranja", "rosa"],
     startColor: "azul",
     description: "Plato hecho con materiales resistentes de origen vegetal. Disponible en 2 tamaños y 4 colores. Incluye plato de acero inoxidable para fácil de retirar para su limpieza.",

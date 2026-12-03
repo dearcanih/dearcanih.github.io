@@ -326,9 +326,9 @@ main:focus, section:focus { outline: none; }
 .fld-group { display: flex; flex-direction: column; gap: 8px; }
 .field {
   width: 100%; height: 61px; border: 2px solid #BBBBBB; border-radius: 6px; padding: 0 24px; background: #fff;
-  font: 500 24px/1.2 var(--font); color: var(--ink); text-transform: uppercase; caret-color: #1762FE; transition: border-color .15s ease;
+  font: 500 24px/1.2 var(--font); color: var(--ink); caret-color: #1762FE; transition: border-color .15s ease;
 }
-.field::placeholder { color: #BBBBBB; text-transform: none; opacity: 1; }
+.field::placeholder { color: #BBBBBB; opacity: 1; }
 .field:hover { border-color: #67645E; }
 .field:focus { outline: none; border-color: #1762FE; }
 .fld.bad .field { border-color: #B20404; animation: shake .35s; }

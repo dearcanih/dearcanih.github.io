@@ -46,7 +46,11 @@
   var cart = (function () {
     var v; try { v = loadJSON(localStorage, KEY_CART, []); } catch (e) { v = []; }
     if (!Array.isArray(v)) return [];
-    return v.filter(validItem).map(function (it) { it.qty = Math.min(99, Math.max(1, parseInt(it.qty, 10) || 1)); return it; });
+    return v.filter(validItem).map(function (it) {
+      it.qty = Math.min(99, Math.max(1, parseInt(it.qty, 10) || 1));
+      if (!hasField(productById(it.productId), "name")) delete it.name;   // p. ej. el Petal ya no lleva nombre
+      return it;
+    });
   })();
   var delivery = (function () {
     var d = {};
@@ -334,7 +338,8 @@
 
   /* ---------- producto ---------- */
   function sanitizeName(raw) {
-    return raw.normalize("NFC").toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ ]/g, "").replace(/ {2,}/g, " ").replace(/^ /, "");
+    // Mayúsculas y minúsculas, tildes y Ñ. Sin números ni símbolos.
+    return raw.normalize("NFC").replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ ]/g, "").replace(/ {2,}/g, " ").replace(/^ /, "");
   }
   function accordion(id, title, body) {
     return '<div class="acc"><h3><button type="button" class="acc-h" data-act="acc" aria-expanded="false" aria-controls="' + id + '">' + esc(title) +
@@ -357,7 +362,7 @@
     var form = "";
     if (hasField(p, "name")) {
       form += '<div class="fld"><label class="fld-l" for="name">Nombre</label>' +
-        '<div class="fld-group"><input id="name" class="field" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" ' +
+        '<div class="fld-group"><input id="name" class="field" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" ' +
         'aria-describedby="name-hint" placeholder="Nombre" value="' + esc(draft.name) + '">' +
         '<div class="fld-help"><p id="name-hint" aria-live="polite">' + NAME_HELP + '</p><p class="cnt" aria-hidden="true"><span id="cnt">' + draft.name.length + "</span>/" + CONFIG.nameMax + "</p></div></div></div>";
     }
@@ -416,7 +421,7 @@
     var tx = svg.querySelector(".tx");
     if (tx) {
       var name = draft.name.trim();
-      var shown = name || (nameFocused ? "NOMBRE" : "");
+      var shown = name || (nameFocused ? "Nombre" : "");
       tx.setAttribute("d", shown ? DC.namePath(shown, p.textArc) : "");
       tx.classList.toggle("ghost", !name);
     }
@@ -431,7 +436,7 @@
     var cleaned = sanitizeName(raw);
     var caretClean = sanitizeName(raw.slice(0, caret)).length;
     var hint = document.getElementById("name-hint"), fld = input.closest(".fld");
-    var bad = cleaned.length > CONFIG.nameMax || (sanitizeName(raw) !== raw.toUpperCase() && raw.length > 0);
+    var bad = cleaned.length > CONFIG.nameMax || (sanitizeName(raw) !== raw && raw.length > 0);
     if (cleaned.length > CONFIG.nameMax) cleaned = cleaned.slice(0, CONFIG.nameMax);
     fld.classList.remove("bad");
     if (bad) { void fld.offsetWidth; fld.classList.add("bad"); hint.textContent = NAME_ERR; }
