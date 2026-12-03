@@ -522,10 +522,10 @@
     var P = CONFIG.promo2 || { pct: 15 }, n = bowlUnits(), done = n >= 2;
     var pct = Math.min(100, n * 50);
     var msg = done
-      ? "¡Listo! Tu segundo bowl tiene <b>" + P.pct + "%</b> de descuento"
-      : "Agrega otro bowl y llévalo con <b>" + P.pct + "%</b> de descuento";
+      ? "¡Listo! Tu producto de menor precio tiene <b>" + P.pct + "%</b> de descuento"
+      : "Agrega otro producto y el de menor precio va con <b>" + P.pct + "%</b> de descuento";
     return '<div class="prog' + (done ? " full" : "") + '"><div class="prog-bar" role="progressbar" aria-valuemin="0" aria-valuemax="2" aria-valuenow="' + Math.min(n, 2) +
-      '" aria-label="Bowls para obtener el descuento"><i style="width:' + pct + '%"></i></div>' +
+      '" aria-label="Productos para obtener el descuento"><i style="width:' + pct + '%"></i></div>' +
       '<p class="prog-t" aria-live="polite">' + msg + "</p></div>";
   }
   function discountRow(t) {

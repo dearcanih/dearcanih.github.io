@@ -456,7 +456,7 @@ main:focus, section:focus { outline: none; }
 .prog-bar i { display: block; height: 100%; background: var(--navy); border-radius: 100px; transition: width .6s var(--ease-out); }
 .prog-bar.win { animation: barwin .9s var(--ease-out); }
 .prog-t { text-align: center; font-size: 16px; line-height: 1.2; color: var(--navy); }
-.prog-t b { font-weight: 500; }
+.prog-t b { font-weight: 700; }
 @keyframes barwin { 30% { transform: scale(1.03); box-shadow: 0 0 0 6px rgb(23 98 254 / .15); } }
 
 /* Cart item (Figma) */
