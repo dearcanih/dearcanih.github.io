@@ -80,16 +80,33 @@
 
   /* promo: segundo bowl con descuento */
   function bowlUnits() { return cartCount(); }
+  /* descuento por línea: el producto de menor precio (si empatan, el último agregado) */
+  function lineDiscounts(items) {
+    var P = CONFIG.promo2, res = items.map(function () { return 0; });
+    if (!P || !P.pct) return res;
+    var units = [];
+    items.forEach(function (it, i) { var p = productById(it.productId); if (!p) return; for (var k = 0; k < it.qty; k++) units.push({ i: i, pr: p.price }); });
+    if (units.length < 2) return res;
+    units.sort(function (a, b) { return b.pr - a.pr || a.i - b.i; });
+    var pick = P.repeat ? units.filter(function (u, j) { return j % 2 === 1; }) : [units[units.length - 1]];
+    pick.forEach(function (u) { res[u.i] += u.pr * P.pct / 100; });
+    return res.map(function (d) { return Math.round(d * 100) / 100; });
+  }
   function promoDiscount() {
-    var P = CONFIG.promo2; if (!P || !P.pct) return 0;
-    var prices = [];
-    cart.forEach(function (it) { var pr = productById(it.productId).price; for (var i = 0; i < it.qty; i++) prices.push(pr); });
-    if (prices.length < 2) return 0;
-    prices.sort(function (a, b) { return b - a; });
-    var disc = 0;
-    if (P.repeat) { for (var j = 1; j < prices.length; j += 2) disc += prices[j] * P.pct / 100; }
-    else disc = prices[prices.length - 1] * P.pct / 100;   // el más barato
-    return Math.round(disc * 100) / 100;
+    return Math.round(lineDiscounts(cart).reduce(function (a, d) { return a + d; }, 0) * 100) / 100;
+  }
+  function discLabel(items) {
+    var P = CONFIG.promo2 || { pct: 15 }, ld = lineDiscounts(items), names = [];
+    ld.forEach(function (d, i) { if (d) { var p = productById(items[i].productId); if (p && names.indexOf(p.name) === -1) names.push(p.name); } });
+    return "Descuento " + P.pct + "%" + (names.length ? " · " + names.join(", ") : "");
+  }
+  var discSeen = {};   // para animar la raya solo cuando el descuento aparece
+  function linePriceHTML(it, gross, d, cls) {
+    if (!d) { delete discSeen[it.id]; return '<p class="' + cls + '">' + money(gross) + "</p>"; }
+    var key = d + "|" + gross, anim = discSeen[it.id] !== key ? " anim" : "";
+    discSeen[it.id] = key;
+    var note = it.qty > 1 ? '<span class="disc-note">' + CONFIG.promo2.pct + "% en 1 unidad</span>" : "";
+    return '<p class="' + cls + ' has-disc' + anim + '"><s aria-label="Antes ' + money(gross) + '">' + money(gross) + "</s> <span>" + money(gross - d) + "</span>" + note + "</p>";
   }
   function codeValue(c) {
     if (!c) return 0;
@@ -507,7 +524,7 @@
     return '<article class="li' + flash + '" data-id="' + it.id + '">' +
       '<a class="li-img" href="' + href + '" data-act="edit" tabindex="-1" aria-hidden="true">' + inlineStatic(it.productId, it.color, it.name || "") + "</a>" +
       '<div class="li-body"><div class="li-top"><div class="li-np"><h3>' + esc(p.name) + "</h3>" +
-      '<p class="li-price">' + money(p.price * it.qty) + "</p></div>" +
+      linePriceHTML(it, p.price * it.qty, lineDiscounts(cart)[cart.indexOf(it)] || 0, "li-price") + "</div>" +
       '<a class="btn ghost sm li-edit" data-act="edit" href="' + href + '" aria-label="Editar ' + esc(p.name) + '">Editar' + IC.fEdit + "</a></div>" +
       '<p class="li-meta">' + esc(meta) + "</p>" +
       '<div class="li-bottom"><div class="qty" role="group" aria-label="Cantidad de ' + esc(p.name) + '">' +
@@ -530,7 +547,7 @@
   }
   function discountRow(t) {
     if (!t.disc) return "";
-    return '<div class="sum-disc"><span>Descuento ' + (CONFIG.promo2.pct) + '% segundo bowl</span><b>−' + money(t.disc) + "</b></div>";
+    return '<div class="sum-disc"><span>' + esc(discLabel(cart)) + '</span><b>−' + money(t.disc) + "</b></div>";
   }
 
   function recHTML() {
@@ -793,7 +810,7 @@
     var row = function (a, b, cls) { return '<div class="dv-row' + (cls ? " " + cls : "") + '"><span>' + a + "</span><span>" + b + "</span></div>"; };
     sum.innerHTML =
       row(n + " " + (n === 1 ? "Producto" : "Productos"), money(t.gross)) +
-      (t.disc ? row("Descuento " + CONFIG.promo2.pct + "% segundo bowl", "−" + money(t.disc), "disc") : "") +
+      (t.disc ? row(esc(discLabel(cart)), "−" + money(t.disc), "disc") : "") +
       (t.code ? row("Código " + esc(t.code.name.toUpperCase()), "−" + money(t.code.amt), "disc") : "") +
       row("Envío", esc(shipText(t) === "Elige tu provincia" ? "Por cotizar" : shipText(t))) +
       ((t.disc || t.code || t.ship) ? row("Total", esc(totalText(t)), "tot") : "");
@@ -905,18 +922,17 @@
     var SEP = "━━━━━━━━━━━━━━━━", t = o.t;
     function m(n) { return "S/ " + Number(n).toFixed(2); }
     var out = ["¡Hola dear canih.! ✋ Quiero hacer este pedido:", "", "✅ *Pedido* · " + fmtDate(o.ts) + ", " + fmtTime(o.ts), SEP];
-    var blocks = [], cheap = null;
-    o.items.forEach(function (it) {
+    var blocks = [], ld = lineDiscounts(o.items);
+    o.items.forEach(function (it, i) {
       var p = productById(it.productId); if (!p) return;
-      if (!cheap || p.price < cheap.price) cheap = p;
-      blocks.push(["⭐ *" + it.qty + " × " + p.name + "*  ·  " + m(p.price * it.qty)].concat(
+      var g = p.price * it.qty, d = ld[i] || 0;
+      blocks.push(["⭐ *" + it.qty + " × " + p.name + "*  ·  " + (d ? "~" + m(g) + "~ " + m(g - d) : m(g))].concat(
         itemLines(it).map(function (l) { return "• " + l[0] + ": " + l[1]; })).join("\n"));
     });
     out.push(blocks.join("\n\n"), SEP);
     out.push("Productos: " + m(t.gross));
     if (t.disc) {
-      var P = CONFIG.promo2 || { pct: 15 };
-      out.push("Descuento 2do bowl (" + P.pct + "%)" + (!P.repeat && cheap ? " · " + cheap.name : "") + ": -" + m(t.disc));
+      out.push(discLabel(o.items) + ": -" + m(t.disc));
     }
     if (t.code) out.push("Código " + t.code.name + " (" + t.code.pct + "%): -" + m(t.code.amt));
     if (t.mode === "flat") out.push("Subtotal: " + m(t.sub));
@@ -1002,6 +1018,7 @@
       ctx.fillText(dt, dR, mid + 10); ctx.drawImage(icCal, dR - dw - 48, mid - 18, 36, 36);
       ctx.textAlign = "left";
       yy += logo.height + 40;
+      var ldr = lineDiscounts(items);
       items.forEach(function (it, i) {
         var p = productById(it.productId);
         var box = 200, tx = pad + box + 40, textW = R - tx;
@@ -1014,7 +1031,15 @@
         ctx.fillStyle = INK; ctx.font = "600 40px " + F;
         ctx.fillText(p.name, tx, yy + 84);
         ctx.textAlign = "right"; ctx.font = "500 32px " + F;
-        ctx.fillText(money(p.price * it.qty), R, yy + 80); ctx.textAlign = "left";
+        var g = p.price * it.qty, d = ldr[i] || 0;
+        ctx.fillText(money(g - d), R, yy + 80);
+        if (d) {
+          var nw = ctx.measureText(money(g - d)).width;
+          ctx.font = "400 26px " + F; ctx.fillStyle = "#9B9B9B";
+          var ox = R - nw - 16, ow = ctx.measureText(money(g)).width;
+          ctx.fillText(money(g), ox, yy + 80); ctx.fillRect(ox - ow, yy + 70, ow, 2);
+        }
+        ctx.textAlign = "left";
         ctx.font = "400 28px " + F; ctx.fillStyle = GRAY;
         lines.forEach(function (l, k) { ctx.fillText(l, tx, yy + 136 + k * 42); });
         yy += rowH;
@@ -1028,7 +1053,7 @@
         yy += 50;
       }
       if (o.t.disc || o.t.code) row("Productos", money(o.t.gross));
-      if (o.t.disc) row("Descuento segundo bowl", "-" + money(o.t.disc));
+      if (o.t.disc) row(discLabel(o.items), "-" + money(o.t.disc));
       if (o.t.code) row("Código " + o.t.code.name, "-" + money(o.t.code.amt));
       row("Subtotal", money(o.t.sub));
       row("Envío", shipLabel(o.t));
@@ -1066,10 +1091,12 @@
     var o = lastOrder();
     if (!o) { viewNotFound("No hay un pedido reciente para mostrar.", "Ir al inicio"); return; }
     receiptBlob = null;
-    var rows = o.items.map(function (it) {
+    var ldo = lineDiscounts(o.items);
+    var rows = o.items.map(function (it, i) {
       var p = productById(it.productId); if (!p || !colorById(it.color)) return "";
+      var g = p.price * it.qty, d = ldo[i] || 0;
       return '<div class="rc-item"><div class="rc-img">' + inlineStatic(it.productId, it.color, it.name || "") + '</div><div class="rc-info">' +
-        '<div class="rc-top"><h3>' + esc(p.name) + "</h3><b>" + money(p.price * it.qty) + '</b></div><p class="li-meta">' + esc(receiptLines(it).slice(0, -1).join("  /  ")) + "</p>" +
+        '<div class="rc-top"><h3>' + esc(p.name) + "</h3><b>" + (d ? "<s>" + money(g) + "</s> " + money(g - d) : money(g)) + '</b></div><p class="li-meta">' + esc(receiptLines(it).slice(0, -1).join("  /  ")) + "</p>" +
         '<p class="li-meta">Cantidad: ' + it.qty + "</p></div></div>";
     }).join("");
     app.innerHTML =
@@ -1082,7 +1109,7 @@
       '<div class="rc-when"><span>' + IC.calendar + esc(fmtDate(o.ts)) + '</span><i aria-hidden="true"></i><span>' + IC.clock + esc(fmtTime(o.ts)) + "</span></div></div>" +
       rows +
       '<div class="rc-sum">' + (o.t.disc || o.t.code ? "<div><span>Productos</span><span>" + money(o.t.gross) + "</span></div>" : "") +
-      (o.t.disc ? '<div class="disc"><span>Descuento segundo bowl</span><span>−' + money(o.t.disc) + "</span></div>" : "") +
+      (o.t.disc ? '<div class="disc"><span>' + esc(discLabel(o.items)) + '</span><span>−' + money(o.t.disc) + "</span></div>" : "") +
       (o.t.code ? '<div class="disc"><span>Código ' + esc(o.t.code.name) + "</span><span>−" + money(o.t.code.amt) + "</span></div>" : "") +
       "<div><span>Subtotal</span><span>" + money(o.t.sub) + "</span></div>" +
       "<div><span>Envío</span><span>" + esc(shipLabel(o.t)) + "</span></div>" +

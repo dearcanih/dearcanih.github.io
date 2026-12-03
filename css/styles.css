@@ -861,3 +861,16 @@ main:focus, section:focus { outline: none; }
   .fg { gap: 8px; }
   #dform { gap: 20px; }
 }
+
+/* ---------- precio tachado cuando el producto tiene el descuento ---------- */
+.has-disc s { position: relative; display: inline-block; margin-right: 6px; font-size: .82em; font-weight: 400; color: #9B9B9B; text-decoration: none; }
+.has-disc s::after { content: ""; position: absolute; left: -1px; right: -1px; top: 55%; height: 1.5px; background: currentColor; transform-origin: left center; }
+.has-disc > span:not(.disc-note) { display: inline-block; color: var(--navy); }
+.has-disc .disc-note { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--blue); }
+.has-disc.anim s::after { animation: strike .45s .1s var(--ease-out) both; }
+.has-disc.anim > span:not(.disc-note) { animation: newprice .45s .35s var(--ease-out) both; }
+.has-disc.anim .disc-note { animation: newprice .45s .45s var(--ease-out) both; }
+@keyframes strike { from { transform: scaleX(0); } }
+@keyframes newprice { from { opacity: 0; transform: translateY(4px); } }
+.rc-top b s { color: #9B9B9B; font-weight: 400; margin-right: 4px; }
+@media (prefers-reduced-motion: reduce) { .has-disc.anim s::after, .has-disc.anim > span { animation: none; } }
