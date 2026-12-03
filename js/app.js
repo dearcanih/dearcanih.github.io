@@ -714,7 +714,8 @@
   /* ---------- pantalla Delivery ---------- */
   var NAME_RE = /[^A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]/g;
   function norm(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
-  function waBase(text) { return "https://wa.me/" + (CONFIG.whatsapp || "") + "?text=" + encodeURIComponent(text); }
+  // api.whatsapp.com y no wa.me: la redirección de wa.me rompe los emojis en WhatsApp de escritorio
+  function waBase(text) { return "https://api.whatsapp.com/send?phone=" + (CONFIG.whatsapp || "") + "&text=" + encodeURIComponent(text); }
 
   function fieldHTML(id, label, input) {
     return '<div class="fg"><label for="' + id + '">' + label + "</label>" + input + '<p class="ferr" id="' + id + '-err" role="alert"></p></div>';
@@ -893,7 +894,7 @@
   /* ---------- mensaje de WhatsApp ---------- */
   function addressText() {
     var p = provById(delivery.provId), seen = {}, parts = [];
-    [delivery.direccion.trim(), delivery.distrito].concat(p ? provLabel(p).split(", ") : []).forEach(function (x) {
+    delivery.direccion.split(",").concat([delivery.distrito]).concat(p ? provLabel(p).split(", ") : []).forEach(function (x) {
       var k = (x || "").trim().toLowerCase(); if (!k || seen[k]) return; seen[k] = 1; parts.push(x.trim());
     });
     return parts.join(", ");
