@@ -253,6 +253,8 @@
     btn.setAttribute("aria-expanded", open);
     btn.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
   }
+  function setNavH() { var n = document.getElementById("nav"); if (n) document.documentElement.style.setProperty("--navh", n.offsetHeight + "px"); }
+  window.addEventListener("resize", setNavH); setTimeout(setNavH, 0);
   window.addEventListener("scroll", function () {
     document.getElementById("nav").classList.toggle("scrolled", window.scrollY > 40);
   }, { passive: true });
@@ -261,7 +263,7 @@
   function priceTight(n) { return "S/" + Number(n).toFixed(2); }
   function marqueeHTML() {
     var gif = function () {
-      return MEDIA.marqueeDog ? '<img class="mq-dog" src="' + esc(MEDIA.marqueeDog) + '" alt="" width="48" height="32" loading="lazy" decoding="async">' : '<i class="mq-sep" aria-hidden="true"></i>';
+      return MEDIA.marqueeDog ? '<img class="mq-dog" src="' + esc(MEDIA.marqueeDog) + '" alt="" width="48" height="32">' : '<i class="mq-sep" aria-hidden="true"></i>';
     };
     var seq = HOME.marquee.map(function (t) { return "<span>" + esc(t) + "</span>" + gif(); }).join("");
     return '<section class="marquee" aria-label="Frases de dearcanih"><div class="mq-track"><div class="mq-seq">' + seq + '</div><div class="mq-seq" aria-hidden="true">' + seq + "</div></div></section>";
@@ -1057,7 +1059,7 @@
     var rows = o.items.map(function (it) {
       var p = productById(it.productId); if (!p || !colorById(it.color)) return "";
       return '<div class="rc-item"><div class="rc-img">' + inlineStatic(it.productId, it.color, it.name || "") + '</div><div class="rc-info">' +
-        '<div class="rc-top"><h3>' + esc(p.name) + "</h3><b>" + money(p.price * it.qty) + '</b></div><p class="li-meta">' + metaHTML(receiptLines(it).slice(0, -1)) + "</p>" +
+        '<div class="rc-top"><h3>' + esc(p.name) + "</h3><b>" + money(p.price * it.qty) + '</b></div><p class="li-meta">' + esc(receiptLines(it).slice(0, -1).join("  /  ")) + "</p>" +
         '<p class="li-meta">Cantidad: ' + it.qty + "</p></div></div>";
     }).join("");
     app.innerHTML =
